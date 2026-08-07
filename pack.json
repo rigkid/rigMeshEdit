@@ -1,0 +1,19 @@
+{
+  "name": "rigMeshEdit",
+  "url": "https://github.com/rigkid/rigMeshEdit.git",
+  "ref": "main",
+  "version": "0.1.0",
+  "author": "Rigkid",
+  "license": "MIT Rigkid Contributors",
+  "description": "ImGuizmo TRS, face pick, texture paint, topology, OBJ + .rig scene.",
+  "dependencies": [
+    "rigComponent",
+    "rigSystems",
+    "rigImGui",
+    "rigObj",
+    "rigProject"
+  ],
+  "include_paths": [
+    "src"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "gizmo",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "rigMeshEdit hero — ImGuizmo on selected mesh",
+  "window": { "width": 800, "height": 600, "title": "rigMeshEdit — gizmo" },
+  "dependencies": [
+    {
+      "name": "rigComponent",
+      "url": "https://github.com/rigkid/rigComponent.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigSystems",
+      "url": "https://github.com/rigkid/rigSystems.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigRender3D",
+      "url": "https://github.com/rigkid/rigRender3D.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigObj",
+      "url": "https://github.com/rigkid/rigObj.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigImGui",
+      "url": "https://github.com/rigkid/rigImGui.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigMeshEdit",
+      "url": "https://github.com/rigkid/rigMeshEdit.git",
+      "ref": "main"
+    }
+  ]
+}
