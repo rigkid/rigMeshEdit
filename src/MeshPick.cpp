@@ -5,6 +5,8 @@
 #include "CMesh.h"
 #include "CSelection.h"
 #include "CTransform.h"
+#include "CVertexSelection.h"
+#include "MeshFaces.h"
 #include "SHierarchy.h"
 
 #include <imgui.h>
@@ -64,6 +66,18 @@ void clearEntitySelection(rigkit::MEcs& ecs) {
 		sel.isSelected = false;
 		sel.isMultiSelected = false;
 		sel.selectionIndex = -1;
+	}
+}
+
+void selectMeshEntity(rigkit::MEcs& ecs, entt::entity entity) {
+	clearEntitySelection(ecs);
+	rigkit::ecs::CSelection sel;
+	sel.isSelected = true;
+	sel.selectionIndex = 0;
+	if (ecs.hasComponent<rigkit::ecs::CSelection>(entity)) {
+		ecs.getComponent<rigkit::ecs::CSelection>(entity) = sel;
+	} else {
+		ecs.addComponent<rigkit::ecs::CSelection>(entity, sel);
 	}
 }
 
@@ -152,8 +166,81 @@ bool pickFace(rigkit::MEcs& ecs, int viewportW, int viewportH, float mouseX, flo
 		return false;
 	}
 	out.entity = bestEntity;
-	out.face = bestFace;
+	out.face = rigkit::ecs::meshTriangleToFace(
+		meshes.get<rigkit::ecs::CMesh>(bestEntity), bestFace);
 	out.t = bestT;
+	return true;
+}
+
+bool pickVertex(rigkit::MEcs& ecs, int viewportW, int viewportH, float mouseX, float mouseY,
+				PickHit& out, float pixelRadius) {
+	out = {};
+	if (viewportW <= 0 || viewportH <= 0 || pixelRadius <= 0.f) {
+		return false;
+	}
+
+	rigkit::ecs::SHierarchy(ecs);
+
+	const entt::entity cam = activeCamera(ecs);
+	if (cam == entt::null) {
+		return false;
+	}
+
+	const auto& camera = ecs.getComponent<rigkit::ecs::CCamera>(cam);
+	const auto& camXf = ecs.getComponent<rigkit::ecs::CTransform>(cam);
+	const float aspect = static_cast<float>(viewportW) / static_cast<float>(viewportH);
+	const glm::mat4 view = rigkit::ecs::CCamera::viewMatrix(camXf);
+	const glm::mat4 proj = camera.projectionMatrix(aspect);
+	const glm::mat4 viewProj = proj * view;
+
+	const float radius2 = pixelRadius * pixelRadius;
+	float bestDist2 = radius2;
+	float bestDepth = std::numeric_limits<float>::max();
+	entt::entity bestEntity = entt::null;
+	uint32_t bestVertex = std::numeric_limits<uint32_t>::max();
+
+	auto meshes = ecs.view<rigkit::ecs::CTransform, rigkit::ecs::CMesh>();
+	for (auto entity : meshes) {
+		const auto& mesh = meshes.get<rigkit::ecs::CMesh>(entity);
+		if (mesh.positions.empty()) {
+			continue;
+		}
+		const glm::mat4& world = meshes.get<rigkit::ecs::CTransform>(entity).world;
+		for (uint32_t i = 0; i < static_cast<uint32_t>(mesh.positions.size()); ++i) {
+			const glm::vec4 clip = viewProj * world * glm::vec4(mesh.positions[i], 1.f);
+			if (std::fabs(clip.w) < 1e-8f) {
+				continue;
+			}
+			const float invW = 1.f / clip.w;
+			const float ndcX = clip.x * invW;
+			const float ndcY = clip.y * invW;
+			const float ndcZ = clip.z * invW;
+			if (ndcZ < -1.f || ndcZ > 1.f) {
+				continue;
+			}
+			const float sx = (ndcX * 0.5f + 0.5f) * static_cast<float>(viewportW);
+			const float sy = (1.f - (ndcY * 0.5f + 0.5f)) * static_cast<float>(viewportH);
+			const float dx = sx - mouseX;
+			const float dy = sy - mouseY;
+			const float d2 = dx * dx + dy * dy;
+			if (d2 > bestDist2 + 1e-4f) {
+				continue;
+			}
+			if (d2 < bestDist2 - 1e-4f || ndcZ < bestDepth) {
+				bestDist2 = d2;
+				bestDepth = ndcZ;
+				bestEntity = entity;
+				bestVertex = i;
+			}
+		}
+	}
+
+	if (bestEntity == entt::null) {
+		return false;
+	}
+	out.entity = bestEntity;
+	out.vertex = bestVertex;
+	out.t = bestDepth;
 	return true;
 }
 
@@ -162,14 +249,10 @@ void applyFacePick(rigkit::MEcs& ecs, const PickHit& hit, bool toggleFace) {
 		return;
 	}
 
-	clearEntitySelection(ecs);
-	rigkit::ecs::CSelection sel;
-	sel.isSelected = true;
-	sel.selectionIndex = 0;
-	if (ecs.hasComponent<rigkit::ecs::CSelection>(hit.entity)) {
-		ecs.getComponent<rigkit::ecs::CSelection>(hit.entity) = sel;
-	} else {
-		ecs.addComponent<rigkit::ecs::CSelection>(hit.entity, sel);
+	selectMeshEntity(ecs, hit.entity);
+
+	if (ecs.hasComponent<rigkit::ecs::CVertexSelection>(hit.entity)) {
+		ecs.getComponent<rigkit::ecs::CVertexSelection>(hit.entity).clear();
 	}
 
 	if (!ecs.hasComponent<rigkit::ecs::CFaceSelection>(hit.entity)) {
@@ -181,6 +264,29 @@ void applyFacePick(rigkit::MEcs& ecs, const PickHit& hit, bool toggleFace) {
 	} else {
 		faces.faces.clear();
 		faces.faces.push_back(hit.face);
+	}
+}
+
+void applyVertexPick(rigkit::MEcs& ecs, const PickHit& hit, bool toggleVertex) {
+	if (hit.entity == entt::null || hit.vertex == std::numeric_limits<uint32_t>::max()) {
+		return;
+	}
+
+	selectMeshEntity(ecs, hit.entity);
+
+	if (ecs.hasComponent<rigkit::ecs::CFaceSelection>(hit.entity)) {
+		ecs.getComponent<rigkit::ecs::CFaceSelection>(hit.entity).clear();
+	}
+
+	if (!ecs.hasComponent<rigkit::ecs::CVertexSelection>(hit.entity)) {
+		ecs.addComponent<rigkit::ecs::CVertexSelection>(hit.entity, rigkit::ecs::CVertexSelection{});
+	}
+	auto& verts = ecs.getComponent<rigkit::ecs::CVertexSelection>(hit.entity);
+	if (toggleVertex) {
+		verts.toggle(hit.vertex);
+	} else {
+		verts.vertices.clear();
+		verts.vertices.push_back(hit.vertex);
 	}
 }
 

@@ -1,9 +1,13 @@
 #include "MeshGizmo.h"
 
 #include "CCamera.h"
+#include "CFaceSelection.h"
+#include "CMesh.h"
 #include "CRelationship.h"
 #include "CSelection.h"
 #include "CTransform.h"
+#include "CVertexSelection.h"
+#include "MeshFaces.h"
 #include "SHierarchy.h"
 
 #include <imgui.h>
@@ -11,6 +15,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <cmath>
+#include <unordered_set>
+#include <vector>
 
 namespace rig {
 namespace meshEdit {
@@ -58,6 +64,90 @@ void applyLocalMatrix(rigkit::ecs::CTransform& transform, const glm::mat4& local
 	transform.scale = {s[0], s[1], s[2]};
 }
 
+std::vector<uint32_t> uniqueFaceVerts(const rigkit::ecs::CMesh& mesh,
+									  const std::vector<uint32_t>& faces) {
+	std::unordered_set<uint32_t> seen;
+	std::vector<uint32_t> out;
+	out.reserve(faces.size() * 4);
+	for (uint32_t f : faces) {
+		uint32_t begin = 0, count = 0;
+		if (!rigkit::ecs::meshFaceRange(mesh, f, begin, count)) {
+			continue;
+		}
+		for (uint32_t c = 0; c < count; ++c) {
+			const uint32_t i = rigkit::ecs::meshFaceCorner(mesh, f, c);
+			if (seen.insert(i).second) {
+				out.push_back(i);
+			}
+		}
+	}
+	return out;
+}
+
+glm::vec3 localCentroid(const rigkit::ecs::CMesh& mesh, const std::vector<uint32_t>& verts) {
+	glm::vec3 c{0.f};
+	if (verts.empty()) {
+		return c;
+	}
+	for (uint32_t i : verts) {
+		c += mesh.positions[i];
+	}
+	return c / static_cast<float>(verts.size());
+}
+
+/**
+ * @brief Gizmo at vert centroid; Move/Rotate/Scale mutates those mesh positions.
+ */
+bool drawMeshVerts(rigkit::MEcs& ecs, entt::entity sel, entt::entity cam,
+				   const std::vector<uint32_t>& verts, float x, float y, float w, float h,
+				   GizmoState& state) {
+	if (verts.empty() || !ecs.hasComponent<rigkit::ecs::CMesh>(sel)) {
+		return false;
+	}
+	auto& mesh = ecs.getComponent<rigkit::ecs::CMesh>(sel);
+
+	const auto& camera = ecs.getComponent<rigkit::ecs::CCamera>(cam);
+	const auto& camXf = ecs.getComponent<rigkit::ecs::CTransform>(cam);
+	const auto& transform = ecs.getComponent<rigkit::ecs::CTransform>(sel);
+	const float aspect = w / h;
+	const glm::mat4 view = rigkit::ecs::CCamera::viewMatrix(camXf);
+	const glm::mat4 proj = camera.projectionMatrix(aspect);
+	const glm::mat4 invWorld = glm::inverse(transform.world);
+
+	const glm::vec3 localC = localCentroid(mesh, verts);
+	const glm::vec4 worldC4 = transform.world * glm::vec4(localC, 1.f);
+	const glm::vec3 worldC{worldC4.x, worldC4.y, worldC4.z};
+
+	glm::mat4 start = transform.world;
+	start[3] = glm::vec4(worldC, 1.f);
+	glm::mat4 matrix = start;
+
+	ImGuizmo::BeginFrame();
+	ImGuizmo::SetOrthographic(camera.projection == rigkit::ecs::CCamera::Projection::Orthographic);
+	ImDrawList* dl = ImGui::GetBackgroundDrawList();
+	ImGuizmo::SetDrawlist(dl);
+	ImGuizmo::SetRect(x, y, w, h);
+	dl->PushClipRect(ImVec2(x, y), ImVec2(x + w, y + h), true);
+
+	const ImGuizmo::MODE mode = state.localSpace ? ImGuizmo::LOCAL : ImGuizmo::WORLD;
+	if (ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(proj), toImOp(state.operation),
+							 mode, glm::value_ptr(matrix))) {
+		const glm::mat4 delta = matrix * glm::inverse(start);
+		for (uint32_t i : verts) {
+			if (i >= mesh.positions.size()) {
+				continue;
+			}
+			const glm::vec4 world = transform.world * glm::vec4(mesh.positions[i], 1.f);
+			const glm::vec4 moved = delta * world;
+			const glm::vec4 local = invWorld * moved;
+			mesh.positions[i] = {local.x, local.y, local.z};
+		}
+	}
+
+	dl->PopClipRect();
+	return true;
+}
+
 } // namespace
 
 bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoState& state) {
@@ -71,6 +161,23 @@ bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoSt
 	const entt::entity cam = activeCamera(ecs);
 	if (sel == entt::null || cam == entt::null) {
 		return false;
+	}
+
+	// Vertex selection wins; else selected faces → welded verts.
+	if (ecs.hasComponent<rigkit::ecs::CMesh>(sel) &&
+		ecs.hasComponent<rigkit::ecs::CVertexSelection>(sel) &&
+		!ecs.getComponent<rigkit::ecs::CVertexSelection>(sel).vertices.empty()) {
+		return drawMeshVerts(ecs, sel, cam,
+							 ecs.getComponent<rigkit::ecs::CVertexSelection>(sel).vertices, x, y, w,
+							 h, state);
+	}
+	if (ecs.hasComponent<rigkit::ecs::CMesh>(sel) &&
+		ecs.hasComponent<rigkit::ecs::CFaceSelection>(sel) &&
+		!ecs.getComponent<rigkit::ecs::CFaceSelection>(sel).faces.empty()) {
+		const auto verts =
+			uniqueFaceVerts(ecs.getComponent<rigkit::ecs::CMesh>(sel),
+							ecs.getComponent<rigkit::ecs::CFaceSelection>(sel).faces);
+		return drawMeshVerts(ecs, sel, cam, verts, x, y, w, h, state);
 	}
 
 	const auto& camera = ecs.getComponent<rigkit::ecs::CCamera>(cam);
@@ -120,4 +227,3 @@ bool isOverOrUsing() {
 
 } // namespace meshEdit
 } // namespace rig
-

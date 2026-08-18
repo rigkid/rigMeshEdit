@@ -12,15 +12,15 @@ namespace meshEdit {
 struct TopoResult {
 	bool ok = false;
 	std::string error;
-	/// New cap face indices after extrude/inset (into the rebuilt mesh). Empty for delete.
+	/// New cap face indices after extrude/inset/subdivide. Empty for delete.
 	std::vector<uint32_t> newFaces;
 };
 
 /**
  * @brief Extrude a welded face region along averaged vertex normals.
- * @details Shared verts get one extruded copy. Boundary edges grow side walls;
- * interior shared edges do not. Caps replace the selected faces. Copies
- * `facePalette` / `texcoords` when present. Compacts unused verts afterward.
+ * @details Shared verts get one extruded copy. Boundary edges grow side walls
+ * (n-gon quads); interior shared edges do not. Caps replace the selected faces.
+ * Copies `facePalette` / `texcoords` when present. Compacts unused verts afterward.
  * @param distance World units (positive = along averaged outward normals).
  */
 TopoResult extrudeFaces(rigkit::ecs::CMesh& mesh, const std::vector<uint32_t>& faces,
@@ -41,15 +41,20 @@ TopoResult extrudeFacesSeparate(rigkit::ecs::CMesh& mesh, const std::vector<uint
 TopoResult insetFaces(rigkit::ecs::CMesh& mesh, const std::vector<uint32_t>& faces, float amount);
 
 /**
- * @brief Delete selected triangle faces (indices + matching facePalette entries).
+ * @brief Delete selected faces (n-gons + matching facePalette entries).
  * @details Compacts unused vertices afterward.
  */
 TopoResult deleteFaces(rigkit::ecs::CMesh& mesh, const std::vector<uint32_t>& faces);
 
 /**
- * @brief Drop unused vertices and remap indices / texcoords.
- * @details No-op when every position is referenced. Ensures an index buffer when
- * the mesh was sequential triangles.
+ * @brief Subdivide selected faces: edge mids + centroid → n quads (welded mids).
+ * @details A quad becomes 4 quads; a triangle becomes 3 quads. `newFaces` lists
+ * all child faces.
+ */
+TopoResult subdivideFaces(rigkit::ecs::CMesh& mesh, const std::vector<uint32_t>& faces);
+
+/**
+ * @brief Drop unused vertices and remap indices / loops / texcoords.
  */
 TopoResult compactVertices(rigkit::ecs::CMesh& mesh);
 

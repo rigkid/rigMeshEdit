@@ -1,0 +1,54 @@
+{
+  "name": "lowpoly",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Low Poly Editor — Blender-inspired chrome, palette mesh, paint, topology, nodes, .rig + classic .txt",
+  "window": { "width": 1280, "height": 800, "title": "Low Poly Editor" },
+  "dependencies": [
+    {
+      "name": "rigComponent",
+      "url": "https://github.com/rigkid/rigComponent.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigSystems",
+      "url": "https://github.com/rigkid/rigSystems.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigProject",
+      "url": "https://github.com/rigkid/rigProject.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigRender3D",
+      "url": "https://github.com/rigkid/rigRender3D.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigObj",
+      "url": "https://github.com/rigkid/rigObj.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigImGui",
+      "url": "https://github.com/rigkid/rigImGui.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigMeshEdit",
+      "url": "https://github.com/rigkid/rigMeshEdit.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigNodeComponent",
+      "url": "https://github.com/rigkid/rigNodeComponent.git",
+      "ref": "main"
+    },
+    {
+      "name": "rigNodeEditor",
+      "url": "https://github.com/rigkid/rigNodeEditor.git",
+      "ref": "main"
+    }
+  ]
+}

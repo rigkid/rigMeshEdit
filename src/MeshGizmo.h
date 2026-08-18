@@ -13,10 +13,10 @@ struct GizmoState {
 };
 
 /**
- * @brief Draw ImGuizmo for the first `CSelection` entity; write `CTransform`.
- * @details Call inside an ImGui frame (after `NewFrame`). Uses active `CCamera`
- * for view/projection. `x,y,w,h` is the screen-space view rect (central dock /
- * GL bed). Refreshes hierarchy before/after edit.
+ * @brief Draw ImGuizmo for the first `CSelection` entity.
+ * @details With `CVertexSelection` or `CFaceSelection`, manipulates mesh verts.
+ * Otherwise writes `CTransform`. Call inside an ImGui frame. `x,y,w,h` is the
+ * screen-space view rect (central dock / GL bed).
  */
 bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoState& state);
 

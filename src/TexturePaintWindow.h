@@ -35,6 +35,7 @@ class TexturePaintWindow : public IWindow {
 	void extrudeSelectedFaces(MEcs& registry, entt::entity meshEntity);
 	void insetSelectedFaces(MEcs& registry, entt::entity meshEntity);
 	void deleteSelectedFaces(MEcs& registry, entt::entity meshEntity);
+	void subdivideSelectedFaces(MEcs& registry, entt::entity meshEntity);
 
 	int m_brush = 8;
 	int m_brushRadius = 1;

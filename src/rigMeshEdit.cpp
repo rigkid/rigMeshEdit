@@ -11,12 +11,8 @@
 namespace rigkit {
 
 rigMeshEdit::rigMeshEdit() : IPack("rigMeshEdit") {
-	setDescription("Mesh edit: ImGuizmo, face pick, texture paint, OBJ IO");
-	addDependency("rigComponent");
-	addDependency("rigSystems");
-	addDependency("rigImGui");
-	addDependency("rigObj");
-	addDependency("rigProject");
+	
+
 }
 
 bool rigMeshEdit::init() {

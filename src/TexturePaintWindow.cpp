@@ -5,6 +5,7 @@
 #include "CMesh.h"
 #include "CPalette.h"
 #include "CSelection.h"
+#include "MeshFaces.h"
 #include "MeshTopo.h"
 #include "core/RigKitEngine.h"
 #include <spdlog/spdlog.h>
@@ -41,16 +42,6 @@ entt::entity firstSelectedMesh(MEcs& ecs) {
 		}
 	}
 	return entt::null;
-}
-
-uint32_t triangleCount(const ecs::CMesh& mesh) {
-	if (mesh.mode != ecs::CMesh::Mode::Triangles) {
-		return 0;
-	}
-	if (!mesh.indices.empty()) {
-		return static_cast<uint32_t>(mesh.indices.size() / 3);
-	}
-	return static_cast<uint32_t>(mesh.positions.size() / 3);
 }
 
 } // namespace
@@ -116,7 +107,7 @@ void TexturePaintWindow::paintSelectedFaces(MEcs& registry, entt::entity meshEnt
 		return;
 	}
 	auto& mesh = registry.getComponent<ecs::CMesh>(meshEntity);
-	const uint32_t n = triangleCount(mesh);
+	const uint32_t n = ecs::meshFaceCount(mesh);
 	if (n == 0) {
 		return;
 	}
@@ -143,38 +134,38 @@ void TexturePaintWindow::paintSelectedFaces(MEcs& registry, entt::entity meshEnt
 	if (!atlas || mesh.texcoords.size() != mesh.positions.size()) {
 		return;
 	}
-	auto faceVerts = [&](uint32_t face, uint32_t& i0, uint32_t& i1, uint32_t& i2) -> bool {
-		if (!mesh.indices.empty()) {
-			const size_t base = static_cast<size_t>(face) * 3;
-			if (base + 2 >= mesh.indices.size()) {
-				return false;
-			}
-			i0 = mesh.indices[base];
-			i1 = mesh.indices[base + 1];
-			i2 = mesh.indices[base + 2];
-		} else {
-			i0 = face * 3;
-			i1 = face * 3 + 1;
-			i2 = face * 3 + 2;
+	auto faceUvBounds = [&](uint32_t face, float& uMin, float& uMax, float& vMin, float& vMax) {
+		uint32_t begin = 0, count = 0;
+		if (!ecs::meshFaceRange(mesh, face, begin, count)) {
+			return false;
 		}
-		return i0 < mesh.texcoords.size() && i1 < mesh.texcoords.size() &&
-			   i2 < mesh.texcoords.size();
+		uMin = 1.f;
+		uMax = 0.f;
+		vMin = 1.f;
+		vMax = 0.f;
+		bool any = false;
+		for (uint32_t c = 0; c < count; ++c) {
+			const uint32_t vi = ecs::meshFaceCorner(mesh, face, c);
+			if (vi >= mesh.texcoords.size()) {
+				continue;
+			}
+			const glm::vec2 uv = mesh.texcoords[vi];
+			uMin = std::min(uMin, uv.x);
+			uMax = std::max(uMax, uv.x);
+			vMin = std::min(vMin, uv.y);
+			vMax = std::max(vMax, uv.y);
+			any = true;
+		}
+		return any;
 	};
 	for (uint32_t f : faces->faces) {
 		if (f >= n) {
 			continue;
 		}
-		uint32_t i0 = 0, i1 = 0, i2 = 0;
-		if (!faceVerts(f, i0, i1, i2)) {
+		float uMin = 0.f, uMax = 0.f, vMin = 0.f, vMax = 0.f;
+		if (!faceUvBounds(f, uMin, uMax, vMin, vMax)) {
 			continue;
 		}
-		const glm::vec2 uv0 = mesh.texcoords[i0];
-		const glm::vec2 uv1 = mesh.texcoords[i1];
-		const glm::vec2 uv2 = mesh.texcoords[i2];
-		const float uMin = std::min({uv0.x, uv1.x, uv2.x});
-		const float uMax = std::max({uv0.x, uv1.x, uv2.x});
-		const float vMin = std::min({uv0.y, uv1.y, uv2.y});
-		const float vMax = std::max({uv0.y, uv1.y, uv2.y});
 		const int x0 = std::clamp(static_cast<int>(uMin * static_cast<float>(atlas->width)), 0,
 								  atlas->width - 1);
 		const int x1 = std::clamp(static_cast<int>(uMax * static_cast<float>(atlas->width)), 0,
@@ -197,7 +188,7 @@ void TexturePaintWindow::assignUvsToSelectedFaces(MEcs& registry, entt::entity m
 		return;
 	}
 	auto& mesh = registry.getComponent<ecs::CMesh>(meshEntity);
-	const uint32_t n = triangleCount(mesh);
+	const uint32_t n = ecs::meshFaceCount(mesh);
 	if (n == 0) {
 		return;
 	}
@@ -223,27 +214,26 @@ void TexturePaintWindow::assignUvsToSelectedFaces(MEcs& registry, entt::entity m
 		const float v0 = static_cast<float>(ty * tile) / static_cast<float>(atlas->height);
 		const float u1 = static_cast<float>((tx + 1) * tile) / static_cast<float>(atlas->width);
 		const float v1 = static_cast<float>((ty + 1) * tile) / static_cast<float>(atlas->height);
-		uint32_t i0 = 0, i1 = 0, i2 = 0;
-		if (!mesh.indices.empty()) {
-			const size_t base = static_cast<size_t>(face) * 3;
-			if (base + 2 >= mesh.indices.size()) {
-				return;
-			}
-			i0 = mesh.indices[base];
-			i1 = mesh.indices[base + 1];
-			i2 = mesh.indices[base + 2];
-		} else {
-			i0 = face * 3;
-			i1 = face * 3 + 1;
-			i2 = face * 3 + 2;
-		}
-		if (i0 >= mesh.texcoords.size() || i1 >= mesh.texcoords.size() ||
-			i2 >= mesh.texcoords.size()) {
+		uint32_t begin = 0, count = 0;
+		if (!ecs::meshFaceRange(mesh, face, begin, count)) {
 			return;
 		}
-		mesh.texcoords[i0] = {u0, v0};
-		mesh.texcoords[i1] = {u1, v0};
-		mesh.texcoords[i2] = {u1, v1};
+		const glm::vec2 corners[4] = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+		for (uint32_t c = 0; c < count; ++c) {
+			const uint32_t vi = ecs::meshFaceCorner(mesh, face, c);
+			if (vi >= mesh.texcoords.size()) {
+				continue;
+			}
+			if (count == 4) {
+				mesh.texcoords[vi] = corners[c];
+			} else {
+				const float ang =
+					(static_cast<float>(c) / static_cast<float>(count)) * 6.2831853f;
+				const float uu = 0.5f + 0.5f * std::cos(ang);
+				const float vv = 0.5f + 0.5f * std::sin(ang);
+				mesh.texcoords[vi] = {u0 + (u1 - u0) * uu, v0 + (v1 - v0) * vv};
+			}
+		}
 
 		const uint8_t fill =
 			(face < mesh.facePalette.size()) ? mesh.facePalette[face] : static_cast<uint8_t>(m_brush);
@@ -324,6 +314,26 @@ void TexturePaintWindow::deleteSelectedFaces(MEcs& registry, entt::entity meshEn
 	}
 	faceSel.clear();
 	spdlog::info("[Texture Paint] deleted faces (compacted verts)");
+}
+
+void TexturePaintWindow::subdivideSelectedFaces(MEcs& registry, entt::entity meshEntity) {
+	if (!registry.hasComponent<ecs::CMesh>(meshEntity) ||
+		!registry.hasComponent<ecs::CFaceSelection>(meshEntity)) {
+		return;
+	}
+	auto& mesh = registry.getComponent<ecs::CMesh>(meshEntity);
+	auto& faceSel = registry.getComponent<ecs::CFaceSelection>(meshEntity);
+	if (faceSel.faces.empty()) {
+		spdlog::warn("[Texture Paint] subdivide: no faces selected");
+		return;
+	}
+	const auto r = rig::meshEdit::subdivideFaces(mesh, faceSel.faces);
+	if (!r.ok) {
+		spdlog::error("[Texture Paint] subdivide: {}", r.error);
+		return;
+	}
+	faceSel.faces = r.newFaces;
+	spdlog::info("[Texture Paint] subdivided → {} face(s)", r.newFaces.size());
 }
 
 void TexturePaintWindow::renderContents() {
@@ -422,7 +432,7 @@ void TexturePaintWindow::renderContents() {
 		return;
 	}
 	auto& mesh = ecs->getComponent<ecs::CMesh>(meshEntity);
-	const uint32_t nFaces = triangleCount(mesh);
+	const uint32_t nFaces = ecs::meshFaceCount(mesh);
 	if (!ecs->hasComponent<ecs::CFaceSelection>(meshEntity)) {
 		ecs->addComponent<ecs::CFaceSelection>(meshEntity, ecs::CFaceSelection{});
 	}
@@ -448,6 +458,10 @@ void TexturePaintWindow::renderContents() {
 	ImGui::SameLine();
 	if (ImGui::Button("Delete faces")) {
 		deleteSelectedFaces(*ecs, meshEntity);
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Subdivide")) {
+		subdivideSelectedFaces(*ecs, meshEntity);
 	}
 	ImGui::SliderFloat("Inset", &m_insetAmount, 0.01f, 0.9f, "%.2f");
 	if (ImGui::Button("Inset faces")) {
