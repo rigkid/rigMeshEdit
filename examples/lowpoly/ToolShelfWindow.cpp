@@ -1,9 +1,9 @@
 #include "ToolShelfWindow.h"
 
-#include <string>
-#include <string_view>
-
 #include <imgui.h>
+#include <string_view>
+#include <string>
+
 #if __has_include("IconsFontAwesome5.h")
 #include "IconsFontAwesome5.h"
 #define LP_ICON(x) x " "

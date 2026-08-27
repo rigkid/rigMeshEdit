@@ -1,10 +1,9 @@
 #pragma once
 
 #include <cstdint>
+#include <glm/glm.hpp>
 #include <string>
 #include <vector>
-
-#include <glm/glm.hpp>
 
 #include "ecs/MEcs.h"
 #include "CDrawStyle.h"

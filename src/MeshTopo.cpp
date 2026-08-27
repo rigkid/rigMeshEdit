@@ -1,12 +1,11 @@
 #include "MeshTopo.h"
 
-#include "MeshFaces.h"
-
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <unordered_map>
 #include <unordered_set>
+#include "MeshFaces.h"
 
 namespace rig {
 namespace meshEdit {

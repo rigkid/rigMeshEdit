@@ -2,7 +2,7 @@
   "name": "lowpoly",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Low Poly Editor — Blender-inspired chrome, palette mesh, paint, topology, nodes, .rig + classic .txt",
+  "description": "Low Poly Editor - Blender-inspired chrome, palette mesh, paint, topology, nodes, .rig + classic .txt",
   "window": { "width": 1280, "height": 800, "title": "Low Poly Editor" },
   "dependencies": [
     {

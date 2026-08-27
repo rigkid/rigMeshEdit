@@ -1,10 +1,9 @@
 #pragma once
 
-#include "CMesh.h"
-
 #include <cstdint>
 #include <string>
 #include <vector>
+#include "CMesh.h"
 
 namespace rig {
 namespace meshEdit {
@@ -47,7 +46,7 @@ TopoResult insetFaces(rigkit::ecs::CMesh& mesh, const std::vector<uint32_t>& fac
 TopoResult deleteFaces(rigkit::ecs::CMesh& mesh, const std::vector<uint32_t>& faces);
 
 /**
- * @brief Subdivide selected faces: edge mids + centroid → n quads (welded mids).
+ * @brief Subdivide selected faces: edge mids + centroid to n quads (welded mids).
  * @details A quad becomes 4 quads; a triangle becomes 3 quads. `newFaces` lists
  * all child faces.
  */

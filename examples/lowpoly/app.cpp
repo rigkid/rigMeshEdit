@@ -1,20 +1,10 @@
 #include "app.h"
 
-#include "ClassicTxtIoWindow.h"
-#include "ToolShelfWindow.h"
-
-#include <algorithm>
-#include <cmath>
-#include <filesystem>
-#include <vector>
-
-#include "rendering/U_gladGlfw.h"
-#include <imgui.h>
-#include <imgui_internal.h>
 #include "core/IMui.h"
-#include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
+#include "core/RigKitEngine.h"
 #include "core/util/AppPaths.h"
+#include "rendering/U_gladGlfw.h"
 #include "packs/rigComponent/src/CCamera.h"
 #include "packs/rigComponent/src/CDrawStyle.h"
 #include "packs/rigComponent/src/CDriveHint.h"
@@ -31,14 +21,14 @@
 #include "packs/rigComponent/src/rigComponent.h"
 #include "packs/rigImGui/src/EntityPick.h"
 #include "packs/rigImGui/src/ImGuiStyleKit.h"
-#include "packs/rigImGui/src/MWindow.h"
 #include "packs/rigImGui/src/Mui.h"
-#include "packs/rigImGui/src/SceneWindow.h"
+#include "packs/rigImGui/src/MWindow.h"
 #include "packs/rigImGui/src/rigImGui.h"
+#include "packs/rigImGui/src/SceneWindow.h"
 #include "packs/rigMeshEdit/src/MeshGizmo.h"
 #include "packs/rigMeshEdit/src/MeshPick.h"
-#include "packs/rigMeshEdit/src/TexturePaintWindow.h"
 #include "packs/rigMeshEdit/src/rigMeshEdit.h"
+#include "packs/rigMeshEdit/src/TexturePaintWindow.h"
 #include "packs/rigNodeComponent/src/NodeCatalog.h"
 #include "packs/rigNodeComponent/src/NodeGraph.h"
 #include "packs/rigNodeComponent/src/rigNodeComponent.h"
@@ -48,6 +38,15 @@
 #include "packs/rigProject/src/CProject.h"
 #include "packs/rigRender3D/src/rigRender3D.h"
 #include "packs/rigSystems/src/rigSystems.h"
+#include "ClassicTxtIoWindow.h"
+#include "ToolShelfWindow.h"
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <imgui.h>
+#include <imgui_internal.h>
+#include <vector>
 
 namespace {
 
@@ -155,11 +154,18 @@ entt::entity buildTruck(rigkit::MEcs& ecs, rigkit::ecs::CIndexedAtlas& atlas) {
 	b.box(1.1f, 0.25f, -0.4f, 1.22f, 0.45f, -0.15f, 10, atlas);
 	b.box(1.1f, 0.25f, 0.15f, 1.22f, 0.45f, 0.4f, 10, atlas);
 
-	auto e = rig::makeMesh(ecs, std::move(b.positions), std::move(b.indices),
-						   rigkit::ecs::CMesh::Mode::Triangles, rig::fill(1, 1, 1), "lp-truck");
-	auto& mesh = ecs.getComponent<rigkit::ecs::CMesh>(e);
-	mesh.facePalette = std::move(b.facePalette);
+	// UVs + per-triangle palette must be on the mesh before weld/n-gon finish.
+	auto e = ecs.createEntity("lp-truck");
+	ecs.addComponent<rigkit::ecs::CTransform>(e, {});
+	rigkit::ecs::CMesh mesh;
+	mesh.mode = rigkit::ecs::CMesh::Mode::Triangles;
+	mesh.positions = std::move(b.positions);
+	mesh.indices = std::move(b.indices);
 	mesh.texcoords = std::move(b.texcoords);
+	mesh.facePalette = std::move(b.facePalette);
+	rigkit::ecs::meshFinishFaces(mesh);
+	ecs.addComponent<rigkit::ecs::CMesh>(e, std::move(mesh));
+	ecs.addComponent<rigkit::ecs::CDrawStyle>(e, rig::fill(1, 1, 1));
 	return e;
 }
 
@@ -189,7 +195,7 @@ void LowPolyApp::seedOrbitGraph() {
 	m_graph = rig::node::makeGraph(*ecs, "lp-drive");
 	auto& graph = ecs->getComponent<rigkit::ecs::CNodeGraph>(m_graph);
 
-	// Color → key-light Color R/G/B (MMB owns camera framing; no Radius/Height/Speed drive).
+	// Color to key-light Color R/G/B (MMB owns camera framing; no Radius/Height/Speed drive).
 	const uint32_t col = rig::node::spawnCatalogNode(graph, "color.value", {40.f, 40.f});
 	const uint32_t gainLfo = rig::node::spawnCatalogNode(graph, "mod.lfo", {40.f, 140.f});
 	const uint32_t bright = rig::node::spawnCatalogNode(graph, "color.brightness", {300.f, 60.f});
@@ -213,7 +219,7 @@ void LowPolyApp::seedOrbitGraph() {
 	rig::node::tryLinkByName(graph, gainLfo, "out", bright, "gain");
 	rig::node::tryLinkByName(graph, bright, "out", colRef, "in");
 
-	spdlog::info("[lowpoly] drive graph: ref → key-light color");
+	spdlog::info("[lowpoly] drive graph: ref to key-light color");
 }
 
 void LowPolyApp::syncEditorChrome() {
@@ -229,7 +235,7 @@ void LowPolyApp::syncEditorChrome() {
 }
 
 void LowPolyApp::setup() {
-	spdlog::info("Low Poly Editor — .rig / .txt; Tab = Object/Face; Space = orbit");
+	spdlog::info("Low Poly Editor - .rig / .txt; Tab = Object/Face; Space = orbit");
 	// Blender-like stage clear (cool charcoal, not purple).
 	m_engine->setClearColor(0.10f, 0.11f, 0.13f, 1.0f);
 
@@ -261,13 +267,13 @@ void LowPolyApp::setup() {
 			mui->uiPrefs().fontSize = 15.f;
 			mui->reloadFonts();
 			mui->setAboutIntro(
-				"Low Poly Editor — palette mesh authoring on RigKit.\n"
+				"Low Poly Editor - palette mesh authoring on RigKit.\n"
 				"Object/Vertex/Face modes, Mesh Edit, Texture Paint, nodes, .rig + classic .txt.");
 			mui->setGizmoOp(rigkit::IMui::GizmoOp::Translate);
 			// 3D present draws to the GL bed; central dock must show through.
 			mui->setDockPassthroughCentral(true);
 
-			// Curated editor panels — not the full sketch host set.
+			// Curated editor panels - not the full sketch host set.
 			mui->addHostPanel(rigkit::HostPanel::Properties);
 			mui->addHostPanel(rigkit::HostPanel::Log);
 			mui->addHostPanel(rigkit::HostPanel::Theme);
@@ -310,7 +316,7 @@ void LowPolyApp::setup() {
 				wm->showWindow("Node Editor");
 				wm->hideWindow("Theme");
 				wm->hideWindow("Shortcuts");
-				wm->hideWindow("Viewport"); // 2D texture panel — not the 3D bed
+				wm->hideWindow("Viewport"); // 2D texture panel - not the 3D bed
 			}
 
 			mui->setDockLayoutBuilder([mui](ImGuiID dockspaceId) {
@@ -344,34 +350,11 @@ void LowPolyApp::setup() {
 				ImGui::DockBuilderDockWindow("Node Editor", bottom);
 				ImGui::DockBuilderDockWindow("Classic .txt", bottom);
 				ImGui::DockBuilderDockWindow("Log", bottom);
-				// Leave `center` empty — that is the 3D GL bed.
+				// Leave `center` empty - that is the 3D GL bed.
 				ImGui::DockBuilderFinish(dockspaceId);
 				mui->setDockLayoutBuilder(nullptr);
 			});
 
-			mui->setGizmoDrawer(
-				[this](float x, float y, float w, float h, rigkit::IMui::GizmoOp op) {
-					if (!m_engine || !m_engine->getECSManager()) {
-						return;
-					}
-					if (op == rigkit::IMui::GizmoOp::Select) {
-						return;
-					}
-					rig::meshEdit::GizmoState state;
-					switch (op) {
-					case rigkit::IMui::GizmoOp::Rotate:
-						state.operation = rig::meshEdit::Operation::Rotate;
-						break;
-					case rigkit::IMui::GizmoOp::Scale:
-						state.operation = rig::meshEdit::Operation::Scale;
-						break;
-					case rigkit::IMui::GizmoOp::Translate:
-					default:
-						state.operation = rig::meshEdit::Operation::Translate;
-						break;
-					}
-					rig::meshEdit::drawSelected(*m_engine->getECSManager(), x, y, w, h, state);
-				});
 			mui->statusBar().setSlot({"tool",
 									  [mui] {
 										  switch (mui->gizmoOp()) {
@@ -394,12 +377,12 @@ void LowPolyApp::setup() {
 			mui->setMenuBarRightStatus([this] {
 				switch (m_editMode) {
 				case MeshEditMode::Vertex:
-					return std::string("Low Poly Editor — Vertex");
+					return std::string("Low Poly Editor - Vertex");
 				case MeshEditMode::Face:
-					return std::string("Low Poly Editor — Face");
+					return std::string("Low Poly Editor - Face");
 				case MeshEditMode::Object:
 				default:
-					return std::string("Low Poly Editor — Object");
+					return std::string("Low Poly Editor - Object");
 				}
 			});
 			syncEditorChrome();
@@ -461,7 +444,7 @@ void LowPolyApp::setup() {
 	lightData.colorB = 0.9f;
 	{
 		rigkit::ecs::CDriveHint hint;
-		hint.label = "Color Ref → Color R/G/B";
+		hint.label = "Color Ref to Color R/G/B";
 		ecs->addComponent<rigkit::ecs::CDriveHint>(m_light, hint);
 	}
 
@@ -726,7 +709,7 @@ void LowPolyApp::update(float dt) {
 		orbit.radius = std::clamp(orbit.radius, 1.5f, 20.f);
 		orbit.pitch = std::clamp(orbit.pitch, -1.4f, 1.4f);
 		orbit.height = std::sin(orbit.pitch) * orbit.radius;
-		// Speed 0 (or Space off) → no yaw.
+		// Speed 0 (or Space off) to no yaw.
 		orbit.enabled =
 			m_orbit && orbit.speed > 1e-4f && !m_navDragging && !rig::meshEdit::isUsing();
 		m_orbitSpeed = orbit.speed;

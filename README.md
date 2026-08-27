@@ -14,7 +14,7 @@ rig::meshEdit::extrudeFaces(mesh, faces, 0.25f);         // welded region
 rig::meshEdit::extrudeFacesSeparate(mesh, faces, 0.25f); // per-face islands
 rig::meshEdit::insetFaces(mesh, faces, 0.25f);           // welded inset
 rig::meshEdit::deleteFaces(mesh, faces);                 // + compact verts
-rig::meshEdit::subdivideFaces(mesh, faces);              // mid-edge 1→4
+rig::meshEdit::subdivideFaces(mesh, faces);              // mid-edge 1 to 4
 rig::meshEdit::compactVertices(mesh);
 // Face verts: drawSelected() uses CFaceSelection when non-empty
 ```

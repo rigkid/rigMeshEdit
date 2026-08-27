@@ -1,9 +1,8 @@
 #pragma once
 
-#include "ecs/MEcs.h"
-
 #include <cstdint>
 #include <limits>
+#include "ecs/MEcs.h"
 
 namespace rig {
 namespace meshEdit {

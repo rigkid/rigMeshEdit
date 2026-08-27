@@ -1,5 +1,6 @@
 #include "TexturePaintWindow.h"
 
+#include "core/RigKitEngine.h"
 #include "CFaceSelection.h"
 #include "CIndexedAtlas.h"
 #include "CMesh.h"
@@ -7,12 +8,11 @@
 #include "CSelection.h"
 #include "MeshFaces.h"
 #include "MeshTopo.h"
-#include "core/RigKitEngine.h"
-#include <spdlog/spdlog.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <spdlog/spdlog.h>
 
 namespace rigkit {
 namespace {
@@ -129,7 +129,7 @@ void TexturePaintWindow::paintSelectedFaces(MEcs& registry, entt::entity meshEnt
 		}
 	}
 
-	// Present prefers atlas+UVs over facePalette — stamp the atlas so paint is visible.
+	// Present prefers atlas+UVs over facePalette - stamp the atlas so paint is visible.
 	auto* atlas = firstAtlas(registry);
 	if (!atlas || mesh.texcoords.size() != mesh.positions.size()) {
 		return;
@@ -333,7 +333,7 @@ void TexturePaintWindow::subdivideSelectedFaces(MEcs& registry, entt::entity mes
 		return;
 	}
 	faceSel.faces = r.newFaces;
-	spdlog::info("[Texture Paint] subdivided → {} face(s)", r.newFaces.size());
+	spdlog::info("[Texture Paint] subdivided to {} face(s)", r.newFaces.size());
 }
 
 void TexturePaintWindow::renderContents() {

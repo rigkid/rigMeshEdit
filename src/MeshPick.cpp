@@ -9,11 +9,11 @@
 #include "MeshFaces.h"
 #include "SHierarchy.h"
 
-#include <imgui.h>
-#include <ImGuizmo.h>
-#include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
+#include <glm/gtc/matrix_transform.hpp>
+#include <imgui.h>
+#include <ImGuizmo.h>
 #include <limits>
 
 namespace rig {

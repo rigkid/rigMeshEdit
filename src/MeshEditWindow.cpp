@@ -1,15 +1,17 @@
 #include "MeshEditWindow.h"
 
-#include "CProject.h"
+#include "core/IMui.h"
+#include "core/pack/MPack.h"
+#include "core/RigKitEngine.h"
+#include "ecs/MEcs.h"
 #include "CMesh.h"
+#include "CProject.h"
 #include "CSelection.h"
 #include "CTransform.h"
 #include "FileDialogs.h"
 #include "ObjIO.h"
-#include "core/RigKitEngine.h"
-#include "core/pack/MPack.h"
-#include "ecs/MEcs.h"
 #include "rigProject.h"
+
 #include <spdlog/spdlog.h>
 
 namespace rigkit {
@@ -129,35 +131,27 @@ void MeshEditWindow::renderContents() {
 
 	ImGui::Separator();
 	ImGui::TextUnformatted("Gizmo");
-	if (ImGui::RadioButton("Translate (W)",
-						   m_state.operation == rig::meshEdit::Operation::Translate)) {
-		m_state.operation = rig::meshEdit::Operation::Translate;
+	auto* ui = engine->getUiManager();
+	const auto hop = ui ? ui->gizmoOp() : IMui::GizmoOp::Translate;
+	if (ImGui::RadioButton("Translate (W)", hop == IMui::GizmoOp::Translate)) {
+		if (ui) {
+			ui->setGizmoOp(IMui::GizmoOp::Translate);
+		}
 	}
 	ImGui::SameLine();
-	if (ImGui::RadioButton("Rotate (E)", m_state.operation == rig::meshEdit::Operation::Rotate)) {
-		m_state.operation = rig::meshEdit::Operation::Rotate;
+	if (ImGui::RadioButton("Rotate (E)", hop == IMui::GizmoOp::Rotate)) {
+		if (ui) {
+			ui->setGizmoOp(IMui::GizmoOp::Rotate);
+		}
 	}
 	ImGui::SameLine();
-	if (ImGui::RadioButton("Scale (R)", m_state.operation == rig::meshEdit::Operation::Scale)) {
-		m_state.operation = rig::meshEdit::Operation::Scale;
+	if (ImGui::RadioButton("Scale (R)", hop == IMui::GizmoOp::Scale)) {
+		if (ui) {
+			ui->setGizmoOp(IMui::GizmoOp::Scale);
+		}
 	}
-	ImGui::Checkbox("Local space", &m_state.localSpace);
-
-	if (ImGui::IsKeyPressed(ImGuiKey_W)) {
-		m_state.operation = rig::meshEdit::Operation::Translate;
-	}
-	if (ImGui::IsKeyPressed(ImGuiKey_E)) {
-		m_state.operation = rig::meshEdit::Operation::Rotate;
-	}
-	if (ImGui::IsKeyPressed(ImGuiKey_R)) {
-		m_state.operation = rig::meshEdit::Operation::Scale;
-	}
-
-	const int w = engine->getWindowWidth();
-	const int h = engine->getWindowHeight();
-	if (!rig::meshEdit::drawSelected(*ecs, w, h, m_state)) {
-		ImGui::TextDisabled("Select a mesh above (needs active CCamera).");
-	}
+	ImGui::Checkbox("Local space", &rig::meshEdit::defaultGizmoState().localSpace);
+	ImGui::TextDisabled("Handles draw on the 3D bed (W/E/R).");
 
 	m_openDialog.Display();
 	if (m_openDialog.HasSelected()) {

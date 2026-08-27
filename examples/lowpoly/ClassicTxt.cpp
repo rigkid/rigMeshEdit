@@ -1,5 +1,8 @@
 #include "ClassicTxt.h"
 
+#include "packs/rigComponent/src/CDrawStyle.h"
+#include "packs/rigComponent/src/CMesh.h"
+#include "packs/rigComponent/src/CTransform.h"
 #include "packs/rigComponent/src/MeshFaces.h"
 #include "packs/rigComponent/src/rig.h"
 
@@ -14,7 +17,7 @@ namespace {
 
 constexpr int kTexW = 128;
 constexpr int kTexH = 120;
-constexpr float kUvUnit = 8.f; // classic .txt UV unit → texels
+constexpr float kUvUnit = 8.f; // classic .txt UV unit to texels
 
 void skipWs(const std::string& s, size_t& i) {
 	while (i < s.size() && std::isspace(static_cast<unsigned char>(s[i]))) {
@@ -702,14 +705,11 @@ std::vector<entt::entity> spawnModelEntities(rigkit::MEcs& ecs, const Model& mod
 		rigkit::ecs::CMesh cm;
 		toCMesh(m, cm);
 		std::string name = m.name.empty() ? ("mesh-" + std::to_string(i)) : m.name;
-		auto e = rig::makeMesh(ecs, std::move(cm.positions), std::move(cm.indices), cm.mode, style,
-							   name);
-		auto& mesh = ecs.getComponent<rigkit::ecs::CMesh>(e);
-		mesh.loops = std::move(cm.loops);
-		mesh.loopSizes = std::move(cm.loopSizes);
-		mesh.facePalette = std::move(cm.facePalette);
-		mesh.texcoords = std::move(cm.texcoords);
-		rigkit::ecs::meshTriangulate(mesh);
+		// Keep authored loops/UVs. makeMesh would weld first and orphan the indices.
+		auto e = ecs.createEntity(name);
+		ecs.addComponent<rigkit::ecs::CTransform>(e, {});
+		ecs.addComponent<rigkit::ecs::CMesh>(e, std::move(cm));
+		ecs.addComponent<rigkit::ecs::CDrawStyle>(e, style);
 		out.push_back(e);
 		++i;
 	}

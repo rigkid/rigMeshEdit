@@ -1,16 +1,16 @@
 #pragma once
 
-#include "IWindow.h"
-#include "MeshGizmo.h"
-#include "ecs/MEcs.h"
-
 #include <imgui.h>
 #include <imfilebrowser.h>
+
+#include "ecs/MEcs.h"
+#include "IWindow.h"
+#include "MeshGizmo.h"
 
 namespace rigkit {
 
 /**
- * @brief Author window — meshes, OBJ + .rig scene IO, ImGuizmo overlay.
+ * @brief Author window - meshes, OBJ + .rig scene IO, gizmo mode.
  */
 class MeshEditWindow : public IWindow {
   public:
@@ -24,7 +24,6 @@ class MeshEditWindow : public IWindow {
 	void selectOnly(MEcs& ecs, entt::entity entity);
 	void ensureDocument(MEcs& ecs, const std::string& pathHint);
 
-	rig::meshEdit::GizmoState m_state;
 	ImGui::FileBrowser m_openDialog{ImGuiFileBrowserFlags_CloseOnEsc};
 	ImGui::FileBrowser m_saveDialog{ImGuiFileBrowserFlags_EnterNewFilename |
 									ImGuiFileBrowserFlags_CreateNewDir |

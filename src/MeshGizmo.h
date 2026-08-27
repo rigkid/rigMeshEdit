@@ -1,7 +1,6 @@
 #pragma once
 
 #include "ecs/MEcs.h"
-
 namespace rig {
 namespace meshEdit {
 
@@ -13,10 +12,16 @@ struct GizmoState {
 };
 
 /**
+ * @brief Pack-owned gizmo flags (local space). Operation follows `IMui::gizmoOp`.
+ */
+GizmoState& defaultGizmoState();
+
+/**
  * @brief Draw ImGuizmo for the first `CSelection` entity.
- * @details With `CVertexSelection` or `CFaceSelection`, manipulates mesh verts.
- * Otherwise writes `CTransform`. Call inside an ImGui frame. `x,y,w,h` is the
- * screen-space view rect (central dock / GL bed).
+ * @details With `CVertexSelection` or `CFaceSelection`, manipulates mesh verts
+ * and sits on their centroid. Object mode writes `CTransform` and sits on the
+ * mesh AABB (authored origin may be at the ground). `x,y,w,h` is ImGui screen
+ * space for the GL bed - not the full OS window.
  */
 bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoState& state);
 

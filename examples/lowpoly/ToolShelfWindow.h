@@ -1,12 +1,11 @@
 #pragma once
 
-#include "IWindow.h"
-#include "app.h"
-
 #include "core/IMui.h"
+#include "app.h"
+#include "IWindow.h"
 
 /**
- * @brief Blender-style left tool strip — modes, transform tools, Face topo ops.
+ * @brief Blender-style left tool strip - modes, transform tools, Face topo ops.
  */
 class ToolShelfWindow : public rigkit::IWindow {
   public:

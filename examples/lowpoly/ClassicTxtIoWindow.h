@@ -1,14 +1,14 @@
 #pragma once
 
-#include "IWindow.h"
-
 #include <entt/entt.hpp>
+#include <imgui.h>
 #include <imfilebrowser.h>
 #include <string>
 #include <vector>
+#include "IWindow.h"
 
 /**
- * @brief Author panel — classic project `.txt` open/save (example chrome, not a pack).
+ * @brief Author panel - classic project `.txt` open/save (example chrome, not a pack).
  */
 class ClassicTxtIoWindow : public rigkit::IWindow {
   public:

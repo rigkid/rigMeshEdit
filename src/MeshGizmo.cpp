@@ -10,11 +10,11 @@
 #include "MeshFaces.h"
 #include "SHierarchy.h"
 
-#include <imgui.h>
-#include <ImGuizmo.h>
+#include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <cmath>
+#include <imgui.h>
+#include <ImGuizmo.h>
 #include <unordered_set>
 #include <vector>
 
@@ -95,6 +95,19 @@ glm::vec3 localCentroid(const rigkit::ecs::CMesh& mesh, const std::vector<uint32
 	return c / static_cast<float>(verts.size());
 }
 
+glm::vec3 localAabbCenter(const rigkit::ecs::CMesh& mesh) {
+	if (mesh.positions.empty()) {
+		return {0.f, 0.f, 0.f};
+	}
+	glm::vec3 mn = mesh.positions[0];
+	glm::vec3 mx = mesh.positions[0];
+	for (const auto& p : mesh.positions) {
+		mn = glm::min(mn, p);
+		mx = glm::max(mx, p);
+	}
+	return 0.5f * (mn + mx);
+}
+
 /**
  * @brief Gizmo at vert centroid; Move/Rotate/Scale mutates those mesh positions.
  */
@@ -150,6 +163,11 @@ bool drawMeshVerts(rigkit::MEcs& ecs, entt::entity sel, entt::entity cam,
 
 } // namespace
 
+GizmoState& defaultGizmoState() {
+	static GizmoState state;
+	return state;
+}
+
 bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoState& state) {
 	if (w <= 1.f || h <= 1.f) {
 		return false;
@@ -163,7 +181,7 @@ bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoSt
 		return false;
 	}
 
-	// Vertex selection wins; else selected faces → welded verts.
+	// Vertex selection wins; else selected faces to welded verts.
 	if (ecs.hasComponent<rigkit::ecs::CMesh>(sel) &&
 		ecs.hasComponent<rigkit::ecs::CVertexSelection>(sel) &&
 		!ecs.getComponent<rigkit::ecs::CVertexSelection>(sel).vertices.empty()) {
@@ -187,7 +205,16 @@ bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoSt
 	const glm::mat4 proj = camera.projectionMatrix(aspect);
 
 	auto& transform = ecs.getComponent<rigkit::ecs::CTransform>(sel);
-	glm::mat4 matrix = transform.world;
+	glm::mat4 start = transform.world;
+	if (ecs.hasComponent<rigkit::ecs::CMesh>(sel)) {
+		const auto& mesh = ecs.getComponent<rigkit::ecs::CMesh>(sel);
+		if (!mesh.positions.empty()) {
+			const glm::vec3 localC = localAabbCenter(mesh);
+			const glm::vec4 worldC = transform.world * glm::vec4(localC, 1.f);
+			start[3] = glm::vec4(worldC.x, worldC.y, worldC.z, 1.f);
+		}
+	}
+	glm::mat4 matrix = start;
 
 	glm::mat4 parentWorld(1.0f);
 	if (ecs.hasComponent<rigkit::ecs::CRelationship>(sel)) {
@@ -208,8 +235,9 @@ bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoSt
 	const ImGuizmo::MODE mode = state.localSpace ? ImGuizmo::LOCAL : ImGuizmo::WORLD;
 	if (ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(proj), toImOp(state.operation),
 							 mode, glm::value_ptr(matrix))) {
-		const glm::mat4 local = glm::inverse(parentWorld) * matrix;
-		applyLocalMatrix(transform, local);
+		const glm::mat4 delta = matrix * glm::inverse(start);
+		const glm::mat4 newWorld = delta * transform.world;
+		applyLocalMatrix(transform, glm::inverse(parentWorld) * newWorld);
 		rigkit::ecs::SHierarchy(ecs);
 	}
 

@@ -34,7 +34,7 @@ class LowPolyApp : public rigkit::IApp {
 	entt::entity m_model = entt::null;
 	entt::entity m_graph = entt::null;
 	entt::entity m_light = entt::null;
-	/// Auto-orbit camera (Space toggles). Off by default — MMB nav is primary.
+	/// Auto-orbit camera (Space toggles). Off by default - MMB nav is primary.
 	bool m_orbit = false;
 	/// Object / Vertex / Face (Tab cycles).
 	MeshEditMode m_editMode = MeshEditMode::Object;
