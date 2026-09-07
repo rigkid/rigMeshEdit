@@ -1,15 +1,15 @@
 #include "MeshEditWindow.h"
 
-#include "core/IMui.h"
-#include "core/pack/MPack.h"
-#include "core/RigKitEngine.h"
-#include "ecs/MEcs.h"
 #include "CMesh.h"
 #include "CProject.h"
 #include "CSelection.h"
 #include "CTransform.h"
 #include "FileDialogs.h"
 #include "ObjIO.h"
+#include "core/IMui.h"
+#include "core/RigKitEngine.h"
+#include "core/pack/MPack.h"
+#include "ecs/MEcs.h"
 #include "rigProject.h"
 
 #include <spdlog/spdlog.h>
@@ -26,6 +26,10 @@ MeshEditWindow::MeshEditWindow() : IWindow("Mesh Edit") {
 	setFileBrowserFilters(m_openRigDialog, {".rig"});
 	m_saveRigDialog.SetTitle("Save Scene");
 	setFileBrowserFilters(m_saveRigDialog, {".rig"});
+	installFileBrowserQuickAccess(m_openDialog);
+	installFileBrowserQuickAccess(m_saveDialog);
+	installFileBrowserQuickAccess(m_openRigDialog);
+	installFileBrowserQuickAccess(m_saveRigDialog);
 }
 
 void MeshEditWindow::clearSelection(MEcs& ecs) {
@@ -88,18 +92,22 @@ void MeshEditWindow::renderContents() {
 	}
 
 	if (ImGui::Button("Open OBJ...")) {
+		applyFileBrowserLayout(m_openDialog);
 		m_openDialog.Open();
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Save OBJ...")) {
+		applyFileBrowserLayout(m_saveDialog);
 		m_saveDialog.Open();
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Open Scene...") && document) {
+		applyFileBrowserLayout(m_openRigDialog);
 		m_openRigDialog.Open();
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Save Scene...") && document) {
+		applyFileBrowserLayout(m_saveRigDialog);
 		m_saveRigDialog.Open();
 	}
 	if (!document) {
@@ -112,10 +120,9 @@ void MeshEditWindow::renderContents() {
 		auto meshes = ecs->view<ecs::CTransform, ecs::CMesh>();
 		int row = 0;
 		for (auto entity : meshes) {
-			const bool selected =
-				ecs->hasComponent<ecs::CSelection>(entity) &&
-				(ecs->getComponent<ecs::CSelection>(entity).isSelected ||
-				 ecs->getComponent<ecs::CSelection>(entity).isMultiSelected);
+			const bool selected = ecs->hasComponent<ecs::CSelection>(entity) &&
+								  (ecs->getComponent<ecs::CSelection>(entity).isSelected ||
+								   ecs->getComponent<ecs::CSelection>(entity).isMultiSelected);
 			std::string label = ecs->entityName(entity);
 			if (label.empty()) {
 				label = "mesh_" + std::to_string(row);
