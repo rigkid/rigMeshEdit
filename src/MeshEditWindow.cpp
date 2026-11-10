@@ -16,7 +16,7 @@
 
 namespace rigkit {
 
-MeshEditWindow::MeshEditWindow() : IWindow("Mesh Edit") {
+MeshEditWindow::MeshEditWindow() : ImGuiPanel("Mesh Edit") {
 	setCategory("Edit");
 	m_openDialog.SetTitle("Open OBJ");
 	setFileBrowserFilters(m_openDialog, {".obj"});

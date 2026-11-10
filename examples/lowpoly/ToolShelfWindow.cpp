@@ -39,7 +39,7 @@ entt::entity firstSelectedMesh(rigkit::MEcs& ecs) {
 
 } // namespace
 
-ToolShelfWindow::ToolShelfWindow() : IWindow("Tool Shelf") {
+ToolShelfWindow::ToolShelfWindow() : ImGuiPanel("Tool Shelf") {
 	setCategory("Edit");
 }
 

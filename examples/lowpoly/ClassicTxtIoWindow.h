@@ -5,12 +5,12 @@
 #include <imfilebrowser.h>
 #include <string>
 #include <vector>
-#include "IWindow.h"
+#include "ImGuiPanel.h"
 
 /**
  * @brief Author panel - classic project `.txt` open/save (example chrome, not a pack).
  */
-class ClassicTxtIoWindow : public rigkit::IWindow {
+class ClassicTxtIoWindow : public rigkit::ImGuiPanel {
   public:
 	ClassicTxtIoWindow();
 

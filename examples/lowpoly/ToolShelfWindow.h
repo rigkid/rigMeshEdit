@@ -2,12 +2,12 @@
 
 #include "core/IMui.h"
 #include "app.h"
-#include "IWindow.h"
+#include "ImGuiPanel.h"
 
 /**
  * @brief Blender-style left tool strip - modes, transform tools, Face topo ops.
  */
-class ToolShelfWindow : public rigkit::IWindow {
+class ToolShelfWindow : public rigkit::ImGuiPanel {
   public:
 	ToolShelfWindow();
 

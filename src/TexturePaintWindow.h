@@ -7,14 +7,14 @@
 #include "rendering/U_gladGlfw.h"
 #include "CIndexedAtlas.h"
 #include "CPalette.h"
-#include "IWindow.h"
+#include "ImGuiPanel.h"
 
 namespace rigkit {
 
 /**
  * @brief Palette brush + indexed atlas UV sheet + face paint tools.
  */
-class TexturePaintWindow : public IWindow {
+class TexturePaintWindow : public ImGuiPanel {
   public:
 	TexturePaintWindow();
 	~TexturePaintWindow() override;

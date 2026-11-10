@@ -46,7 +46,7 @@ entt::entity firstSelectedMesh(MEcs& ecs) {
 
 } // namespace
 
-TexturePaintWindow::TexturePaintWindow() : IWindow("Texture Paint") {
+TexturePaintWindow::TexturePaintWindow() : ImGuiPanel("Texture Paint") {
 	setCategory("Edit");
 }
 

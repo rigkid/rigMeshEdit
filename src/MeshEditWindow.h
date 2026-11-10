@@ -4,7 +4,7 @@
 #include <imfilebrowser.h>
 
 #include "ecs/MEcs.h"
-#include "IWindow.h"
+#include "ImGuiPanel.h"
 #include "MeshGizmo.h"
 
 namespace rigkit {
@@ -12,7 +12,7 @@ namespace rigkit {
 /**
  * @brief Author window - meshes, OBJ + .rig scene IO, gizmo mode.
  */
-class MeshEditWindow : public IWindow {
+class MeshEditWindow : public ImGuiPanel {
   public:
 	MeshEditWindow();
 

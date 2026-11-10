@@ -14,7 +14,7 @@
 #include <filesystem>
 #include <spdlog/spdlog.h>
 
-ClassicTxtIoWindow::ClassicTxtIoWindow() : IWindow("Classic .txt") {
+ClassicTxtIoWindow::ClassicTxtIoWindow() : ImGuiPanel("Classic .txt") {
 	setCategory("IO");
 	m_open.SetTitle("Open classic .txt");
 	rigkit::setFileBrowserFilters(m_open, {".txt"});
