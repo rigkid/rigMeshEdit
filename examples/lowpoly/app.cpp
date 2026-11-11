@@ -279,7 +279,7 @@ void LowPolyApp::setup() {
 			mui->addHostPanel(rigkit::HostPanel::Theme);
 			mui->addHostPanel(rigkit::HostPanel::Shortcuts);
 
-			if (auto* wm = ui->getWindowManager()) {
+			if (auto* wm = mui->getWindowManager()) {
 				auto outliner = wm->createWindow<rigkit::SceneWindow>("Outliner");
 				if (outliner) {
 					outliner->setVisible(true);
@@ -288,23 +288,17 @@ void LowPolyApp::setup() {
 				if (tools) {
 					tools->setEditModePtr(&m_editMode);
 					tools->setVisible(true);
-					mui->registerAppSubmenu("Add", [tools] {
-						if (ImGui::MenuItem("Cube")) {
-							tools->addPrimitive("cube");
-						}
-						if (ImGui::MenuItem("Plane")) {
-							tools->addPrimitive("plane");
-						}
-						if (ImGui::MenuItem("Triangle")) {
-							tools->addPrimitive("triangle");
-						}
-						if (ImGui::MenuItem("Pyramid")) {
-							tools->addPrimitive("pyramid");
-						}
-						if (ImGui::MenuItem("Octahedron")) {
-							tools->addPrimitive("octahedron");
-						}
-					});
+					mui->registerAppAction(
+						"Cube", [tools] { tools->addPrimitive("cube"); }, {}, "Add");
+					mui->registerAppAction(
+						"Plane", [tools] { tools->addPrimitive("plane"); }, {}, "Add");
+					mui->registerAppAction(
+						"Triangle", [tools] { tools->addPrimitive("triangle"); }, {}, "Add");
+					mui->registerAppAction(
+						"Pyramid", [tools] { tools->addPrimitive("pyramid"); }, {}, "Add");
+					mui->registerAppAction(
+						"Octahedron", [tools] { tools->addPrimitive("octahedron"); }, {},
+						"Add");
 				}
 				auto classic = wm->createWindow<ClassicTxtIoWindow>();
 				if (classic) {
@@ -590,7 +584,8 @@ void LowPolyApp::handleViewportPick() {
 	bool paintOnPick = false;
 	int brush = 8;
 	if (auto* ui = m_engine->getUiManager()) {
-		if (auto* wm = ui->getWindowManager()) {
+		auto* mui = dynamic_cast<rigkit::Mui*>(ui);
+		if (auto* wm = mui ? mui->getWindowManager() : nullptr) {
 			if (auto paint = wm->getWindow<rigkit::TexturePaintWindow>("Texture Paint")) {
 				pickEnabled = paint->viewportPickEnabled();
 				paintOnPick = paint->paintOnPick();

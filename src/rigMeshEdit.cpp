@@ -33,7 +33,8 @@ void rigMeshEdit::setup() {
 		spdlog::warn("[rigMeshEdit] no IMui - skip edit windows (need rigImGui)");
 		return;
 	}
-	auto* wm = ui->getWindowManager();
+	auto* mui = dynamic_cast<Mui*>(ui);
+	auto* wm = mui ? mui->getWindowManager() : nullptr;
 	if (!wm) {
 		return;
 	}
@@ -42,7 +43,7 @@ void rigMeshEdit::setup() {
 	wm->createWindow<TexturePaintWindow>();
 	wm->showWindow("Texture Paint");
 
-	if (auto* mui = dynamic_cast<Mui*>(ui)) {
+	if (mui) {
 		mui->setGizmoOp(IMui::GizmoOp::Translate);
 		mui->setGizmoDrawer([engine](float x, float y, float w, float h, IMui::GizmoOp op) {
 			if (!engine || !engine->getECSManager() || op == IMui::GizmoOp::Select) {
