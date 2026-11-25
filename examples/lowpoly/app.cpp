@@ -35,7 +35,7 @@
 #include "packs/rigNodeEditor/src/rigNodeEditor.h"
 #include "packs/rigObj/src/ObjIO.h"
 #include "packs/rigObj/src/rigObj.h"
-#include "packs/rigProject/src/CProject.h"
+#include "packs/rigProjectComponent/src/DocumentEnvelope.h"
 #include "packs/rigRender3D/src/rigRender3D.h"
 #include "packs/rigSystems/src/rigSystems.h"
 #include "ClassicTxtIoWindow.h"
@@ -398,6 +398,7 @@ void LowPolyApp::setup() {
 		doc.path = m_docPath;
 		doc.dirty = true;
 		ecs->addComponent<rigkit::ecs::CProject>(docEntity, doc);
+		rigkit::project::bindDocument(ecs->registry(), docEntity);
 	}
 
 	m_camera = rig::makeCamera(*ecs, {0.0f, 2.2f, 5.5f}, true, "camera");

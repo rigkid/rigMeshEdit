@@ -2,6 +2,7 @@
 
 #include "CMesh.h"
 #include "CProject.h"
+#include "DocumentEnvelope.h"
 #include "CSelection.h"
 #include "CTransform.h"
 #include "FileDialogs.h"
@@ -58,8 +59,7 @@ void MeshEditWindow::selectOnly(MEcs& ecs, entt::entity entity) {
 }
 
 void MeshEditWindow::ensureDocument(MEcs& ecs, const std::string& pathHint) {
-	for (auto entity : ecs.view<ecs::CProject>()) {
-		(void)entity;
+	if (project::documentProject(ecs.registry())) {
 		return;
 	}
 	auto e = ecs.createEntity("document");
@@ -73,6 +73,7 @@ void MeshEditWindow::ensureDocument(MEcs& ecs, const std::string& pathHint) {
 	doc.path = pathHint;
 	doc.dirty = true;
 	ecs.addComponent<ecs::CProject>(e, doc);
+	project::bindDocument(ecs.registry(), e);
 }
 
 void MeshEditWindow::renderContents() {
@@ -216,10 +217,9 @@ void MeshEditWindow::renderContents() {
 		m_saveRigDialog.ClearSelected();
 		path = document->documentPath(path);
 		ensureDocument(*ecs, path);
-		for (auto entity : ecs->view<ecs::CProject>()) {
-			ecs->getComponent<ecs::CProject>(entity).path = path;
-			ecs->getComponent<ecs::CProject>(entity).dirty = true;
-			break;
+		if (ecs::CProject* doc = project::documentProject(ecs->registry())) {
+			doc->path = path;
+			doc->dirty = true;
 		}
 		document->requestSave(path);
 		spdlog::info("[rigMeshEdit] queued scene save {}", path);
