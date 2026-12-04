@@ -44,20 +44,20 @@ void rigMeshEdit::setup() {
 	wm->showWindow("Texture Paint");
 
 	if (mui) {
-		mui->setGizmoOp(IMui::GizmoOp::Translate);
-		mui->setGizmoDrawer([engine](float x, float y, float w, float h, IMui::GizmoOp op) {
-			if (!engine || !engine->getECSManager() || op == IMui::GizmoOp::Select) {
+		mui->setGizmoOp(Mui::GizmoOp::Translate);
+		mui->setGizmoDrawer([engine](float x, float y, float w, float h, Mui::GizmoOp op) {
+			if (!engine || !engine->getECSManager() || op == Mui::GizmoOp::Select) {
 				return;
 			}
 			auto& state = rig::meshEdit::defaultGizmoState();
 			switch (op) {
-			case IMui::GizmoOp::Rotate:
+			case Mui::GizmoOp::Rotate:
 				state.operation = rig::meshEdit::Operation::Rotate;
 				break;
-			case IMui::GizmoOp::Scale:
+			case Mui::GizmoOp::Scale:
 				state.operation = rig::meshEdit::Operation::Scale;
 				break;
-			case IMui::GizmoOp::Translate:
+			case Mui::GizmoOp::Translate:
 			default:
 				state.operation = rig::meshEdit::Operation::Translate;
 				break;

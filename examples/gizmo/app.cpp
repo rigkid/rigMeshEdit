@@ -37,7 +37,7 @@ void GizmoApp::setup() {
 
 	if (auto* mui = dynamic_cast<rigkit::Mui*>(m_engine->getUiManager())) {
 		mui->setDockPassthroughCentral(true);
-		mui->setGizmoOp(rigkit::IMui::GizmoOp::Translate);
+		mui->setGizmoOp(rigkit::Mui::GizmoOp::Translate);
 		if (auto* wm = mui->getWindowManager()) {
 			wm->hideWindow("Texture Paint");
 		}

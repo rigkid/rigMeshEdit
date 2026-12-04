@@ -269,7 +269,7 @@ void LowPolyApp::setup() {
 			mui->setAboutIntro(
 				"Low Poly Editor - palette mesh authoring on RigKit.\n"
 				"Object/Vertex/Face modes, Mesh Edit, Texture Paint, nodes, .rig + classic .txt.");
-			mui->setGizmoOp(rigkit::IMui::GizmoOp::Translate);
+			mui->setGizmoOp(rigkit::Mui::GizmoOp::Translate);
 			// 3D present draws to the GL bed; central dock must show through.
 			mui->setDockPassthroughCentral(true);
 
@@ -352,13 +352,13 @@ void LowPolyApp::setup() {
 			mui->statusBar().setSlot({"tool",
 									  [mui] {
 										  switch (mui->gizmoOp()) {
-										  case rigkit::IMui::GizmoOp::Translate:
+										  case rigkit::Mui::GizmoOp::Translate:
 											  return std::string("Move");
-										  case rigkit::IMui::GizmoOp::Rotate:
+										  case rigkit::Mui::GizmoOp::Rotate:
 											  return std::string("Rotate");
-										  case rigkit::IMui::GizmoOp::Scale:
+										  case rigkit::Mui::GizmoOp::Scale:
 											  return std::string("Scale");
-										  case rigkit::IMui::GizmoOp::Select:
+										  case rigkit::Mui::GizmoOp::Select:
 										  default:
 											  return std::string("Select");
 										  }

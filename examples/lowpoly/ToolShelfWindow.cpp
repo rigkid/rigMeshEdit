@@ -58,13 +58,13 @@ bool ToolShelfWindow::toolButton(const char* id, const char* label, bool active)
 	return clicked;
 }
 
-void ToolShelfWindow::setGizmoOp(rigkit::IMui::GizmoOp op) {
+void ToolShelfWindow::setGizmoOp(rigkit::Mui::GizmoOp op) {
 	auto* engine = getEngine();
 	if (!engine) {
 		return;
 	}
-	if (auto* ui = engine->getUiManager()) {
-		ui->setGizmoOp(op);
+	if (auto* mui = dynamic_cast<rigkit::Mui*>(engine->getUiManager())) {
+		mui->setGizmoOp(op);
 	}
 }
 
@@ -196,8 +196,8 @@ void ToolShelfWindow::renderContents() {
 	if (!engine) {
 		return;
 	}
-	auto* ui = engine->getUiManager();
-	const auto op = ui ? ui->gizmoOp() : rigkit::IMui::GizmoOp::Select;
+	auto* mui = dynamic_cast<rigkit::Mui*>(engine->getUiManager());
+	const auto op = mui ? mui->gizmoOp() : rigkit::Mui::GizmoOp::Select;
 	const MeshEditMode mode = m_editMode ? *m_editMode : MeshEditMode::Object;
 
 	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.f, 6.f));
@@ -243,18 +243,18 @@ void ToolShelfWindow::renderContents() {
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Tool");
 	if (toolButton("select", LP_ICON(ICON_FA_MOUSE_POINTER) "Select",
-				   op == rigkit::IMui::GizmoOp::Select)) {
-		setGizmoOp(rigkit::IMui::GizmoOp::Select);
+				   op == rigkit::Mui::GizmoOp::Select)) {
+		setGizmoOp(rigkit::Mui::GizmoOp::Select);
 	}
 	if (toolButton("move", LP_ICON(ICON_FA_ARROWS_ALT) "Move",
-				   op == rigkit::IMui::GizmoOp::Translate)) {
-		setGizmoOp(rigkit::IMui::GizmoOp::Translate);
+				   op == rigkit::Mui::GizmoOp::Translate)) {
+		setGizmoOp(rigkit::Mui::GizmoOp::Translate);
 	}
-	if (toolButton("rotate", LP_ICON(ICON_FA_SYNC) "Rotate", op == rigkit::IMui::GizmoOp::Rotate)) {
-		setGizmoOp(rigkit::IMui::GizmoOp::Rotate);
+	if (toolButton("rotate", LP_ICON(ICON_FA_SYNC) "Rotate", op == rigkit::Mui::GizmoOp::Rotate)) {
+		setGizmoOp(rigkit::Mui::GizmoOp::Rotate);
 	}
-	if (toolButton("scale", LP_ICON(ICON_FA_EXPAND) "Scale", op == rigkit::IMui::GizmoOp::Scale)) {
-		setGizmoOp(rigkit::IMui::GizmoOp::Scale);
+	if (toolButton("scale", LP_ICON(ICON_FA_EXPAND) "Scale", op == rigkit::Mui::GizmoOp::Scale)) {
+		setGizmoOp(rigkit::Mui::GizmoOp::Scale);
 	}
 
 	if (mode == MeshEditMode::Face) {

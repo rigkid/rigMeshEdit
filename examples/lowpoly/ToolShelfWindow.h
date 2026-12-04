@@ -1,8 +1,8 @@
 #pragma once
 
-#include "core/IMui.h"
 #include "app.h"
 #include "ImGuiPanel.h"
+#include "Mui.h"
 
 /**
  * @brief Blender-style left tool strip - modes, transform tools, Face topo ops.
@@ -21,7 +21,7 @@ class ToolShelfWindow : public rigkit::ImGuiPanel {
 
   private:
 	bool toolButton(const char* id, const char* label, bool active);
-	void setGizmoOp(rigkit::IMui::GizmoOp op);
+	void setGizmoOp(rigkit::Mui::GizmoOp op);
 	void runFaceOp(const char* name);
 
 	MeshEditMode* m_editMode = nullptr;

@@ -12,7 +12,7 @@ struct GizmoState {
 };
 
 /**
- * @brief Pack-owned gizmo flags (local space). Operation follows `IMui::gizmoOp`.
+ * @brief Pack-owned gizmo flags (local space). Operation follows `Mui::gizmoOp`.
  */
 GizmoState& defaultGizmoState();
 

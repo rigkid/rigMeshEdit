@@ -7,10 +7,10 @@
 #include "CTransform.h"
 #include "FileDialogs.h"
 #include "ObjIO.h"
-#include "core/IMui.h"
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
 #include "ecs/MEcs.h"
+#include "Mui.h"
 #include "rigProject.h"
 
 #include <spdlog/spdlog.h>
@@ -139,23 +139,23 @@ void MeshEditWindow::renderContents() {
 
 	ImGui::Separator();
 	ImGui::TextUnformatted("Gizmo");
-	auto* ui = engine->getUiManager();
-	const auto hop = ui ? ui->gizmoOp() : IMui::GizmoOp::Translate;
-	if (ImGui::RadioButton("Translate (W)", hop == IMui::GizmoOp::Translate)) {
-		if (ui) {
-			ui->setGizmoOp(IMui::GizmoOp::Translate);
+	auto* mui = dynamic_cast<Mui*>(engine->getUiManager());
+	const auto hop = mui ? mui->gizmoOp() : Mui::GizmoOp::Translate;
+	if (ImGui::RadioButton("Translate (W)", hop == Mui::GizmoOp::Translate)) {
+		if (mui) {
+			mui->setGizmoOp(Mui::GizmoOp::Translate);
 		}
 	}
 	ImGui::SameLine();
-	if (ImGui::RadioButton("Rotate (E)", hop == IMui::GizmoOp::Rotate)) {
-		if (ui) {
-			ui->setGizmoOp(IMui::GizmoOp::Rotate);
+	if (ImGui::RadioButton("Rotate (E)", hop == Mui::GizmoOp::Rotate)) {
+		if (mui) {
+			mui->setGizmoOp(Mui::GizmoOp::Rotate);
 		}
 	}
 	ImGui::SameLine();
-	if (ImGui::RadioButton("Scale (R)", hop == IMui::GizmoOp::Scale)) {
-		if (ui) {
-			ui->setGizmoOp(IMui::GizmoOp::Scale);
+	if (ImGui::RadioButton("Scale (R)", hop == Mui::GizmoOp::Scale)) {
+		if (mui) {
+			mui->setGizmoOp(Mui::GizmoOp::Scale);
 		}
 	}
 	ImGui::Checkbox("Local space", &rig::meshEdit::defaultGizmoState().localSpace);
