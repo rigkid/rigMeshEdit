@@ -12,6 +12,46 @@ env:
   HERO: gizmo
 
 jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: Check formatting
+        run: |
+          FILES=$(git ls-files '*.cpp' '*.h' '*.c' '*.hpp' | grep -vE '(^|/)third_party/' || true)
+          EXISTING=""
+          for file in $FILES; do
+            [ -f "$file" ] && EXISTING="$EXISTING $file"
+          done
+          if [ -n "$EXISTING" ]; then
+            echo "Checking clang-format on:$EXISTING"
+            clang-format --dry-run --Werror $EXISTING
+          else
+            echo "No source files to check."
+          fi
+
+  boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Data packs register components, never systems
+        run: |
+          NAME=$(sed -n 's/.*"name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' pack.json | head -1)
+          case "$NAME" in
+            *Component)
+              if grep -rn 'registerSystem' src/ 2>/dev/null; then
+                echo "::error::Data pack $NAME registers a system - systems live in code packs."
+                exit 1
+              fi
+              echo "$NAME: no systems registered."
+              ;;
+            *)
+              echo "$NAME is a code pack - system registration allowed."
+              ;;
+          esac
+
   example:
     runs-on: ubuntu-latest
     steps:

@@ -3,8 +3,8 @@
 #include <cstdint>
 #include <vector>
 
-#include "ecs/MEcs.h"
 #include "rendering/U_gladGlfw.h"
+#include "ecs/MEcs.h"
 #include "CIndexedAtlas.h"
 #include "CPalette.h"
 #include "ImGuiPanel.h"

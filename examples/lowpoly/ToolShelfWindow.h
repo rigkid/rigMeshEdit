@@ -1,8 +1,8 @@
 #pragma once
 
-#include "app.h"
 #include "ImGuiPanel.h"
 #include "Mui.h"
+#include "app.h"
 
 /**
  * @brief Blender-style left tool strip - modes, transform tools, Face topo ops.

@@ -27,8 +27,8 @@ bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoSt
 
 /** @brief Full-window convenience (`x,y` = 0). */
 inline bool drawSelected(rigkit::MEcs& ecs, int viewportW, int viewportH, GizmoState& state) {
-	return drawSelected(ecs, 0.f, 0.f, static_cast<float>(viewportW),
-						static_cast<float>(viewportH), state);
+	return drawSelected(ecs, 0.f, 0.f, static_cast<float>(viewportW), static_cast<float>(viewportH),
+						state);
 }
 
 /** @brief True while the user is dragging the gizmo (pause camera orbit, etc.). */
@@ -39,4 +39,3 @@ bool isOverOrUsing();
 
 } // namespace meshEdit
 } // namespace rig
-

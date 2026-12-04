@@ -1,16 +1,16 @@
 #include "MeshEditWindow.h"
 
-#include "CMesh.h"
-#include "CProject.h"
-#include "DocumentEnvelope.h"
-#include "CSelection.h"
-#include "CTransform.h"
-#include "FileDialogs.h"
-#include "ObjIO.h"
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
 #include "ecs/MEcs.h"
+#include "CMesh.h"
+#include "CProject.h"
+#include "CSelection.h"
+#include "CTransform.h"
+#include "DocumentEnvelope.h"
+#include "FileDialogs.h"
 #include "Mui.h"
+#include "ObjIO.h"
 #include "rigProject.h"
 
 #include <spdlog/spdlog.h>

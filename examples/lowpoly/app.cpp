@@ -1,10 +1,10 @@
 #include "app.h"
 
-#include "core/IMui.h"
-#include "core/pack/MPack.h"
-#include "core/RigKitEngine.h"
-#include "core/util/AppPaths.h"
 #include "rendering/U_gladGlfw.h"
+#include "core/IMui.h"
+#include "core/RigKitEngine.h"
+#include "core/pack/MPack.h"
+#include "core/util/AppPaths.h"
 #include "packs/rigComponent/src/CCamera.h"
 #include "packs/rigComponent/src/CDrawStyle.h"
 #include "packs/rigComponent/src/CDriveHint.h"
@@ -21,14 +21,14 @@
 #include "packs/rigComponent/src/rigComponent.h"
 #include "packs/rigImGui/src/EntityPick.h"
 #include "packs/rigImGui/src/ImGuiStyleKit.h"
-#include "packs/rigImGui/src/Mui.h"
 #include "packs/rigImGui/src/MWindow.h"
-#include "packs/rigImGui/src/rigImGui.h"
+#include "packs/rigImGui/src/Mui.h"
 #include "packs/rigImGui/src/SceneWindow.h"
+#include "packs/rigImGui/src/rigImGui.h"
 #include "packs/rigMeshEdit/src/MeshGizmo.h"
 #include "packs/rigMeshEdit/src/MeshPick.h"
-#include "packs/rigMeshEdit/src/rigMeshEdit.h"
 #include "packs/rigMeshEdit/src/TexturePaintWindow.h"
+#include "packs/rigMeshEdit/src/rigMeshEdit.h"
 #include "packs/rigNodeComponent/src/NodeCatalog.h"
 #include "packs/rigNodeComponent/src/NodeGraph.h"
 #include "packs/rigNodeComponent/src/rigNodeComponent.h"
@@ -41,10 +41,10 @@
 #include "ClassicTxtIoWindow.h"
 #include "ToolShelfWindow.h"
 
+#include <imgui.h>
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
-#include <imgui.h>
 #include <imgui_internal.h>
 #include <vector>
 
@@ -297,8 +297,7 @@ void LowPolyApp::setup() {
 					mui->registerAppAction(
 						"Pyramid", [tools] { tools->addPrimitive("pyramid"); }, {}, "Add");
 					mui->registerAppAction(
-						"Octahedron", [tools] { tools->addPrimitive("octahedron"); }, {},
-						"Add");
+						"Octahedron", [tools] { tools->addPrimitive("octahedron"); }, {}, "Add");
 				}
 				auto classic = wm->createWindow<ClassicTxtIoWindow>();
 				if (classic) {

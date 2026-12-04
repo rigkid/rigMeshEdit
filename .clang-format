@@ -1,5 +1,5 @@
 ---
-# RigKit — format with: tools/format.bat  or  tools/format.sh
+# RigKit - format with: ./tools/format.sh
 BasedOnStyle: LLVM
 Language: Cpp
 Standard: c++20
@@ -29,10 +29,18 @@ IncludeCategories:
     Priority: 0
   - Regex: '^<glm/'
     Priority: 1
-  - Regex: '^<'
+  # imgui.h before imfilebrowser.h (the latter requires ImGui types first).
+  - Regex: '^[<"]imgui\.h[>"]'
     Priority: 2
-  - Regex: '^"'
+  - Regex: '^<'
     Priority: 3
+  # Host before packs/ (see docs/includes.md). Short pack names ("rig.h") stay Priority 6.
+  - Regex: '^"(core|ecs|rendering)/'
+    Priority: 4
+  - Regex: '^"packs/'
+    Priority: 5
+  - Regex: '^"'
+    Priority: 6
 
 SpaceAfterCStyleCast: false
 SpaceBeforeCpp11BracedList: false

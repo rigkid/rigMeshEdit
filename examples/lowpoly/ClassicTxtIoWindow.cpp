@@ -6,10 +6,10 @@
 #include "packs/rigComponent/src/rig.h"
 #include "packs/rigImGui/src/FileDialogs.h"
 #include "CIndexedAtlas.h"
-#include "ClassicTxt.h"
 #include "CMesh.h"
 #include "CSelection.h"
 #include "CTransform.h"
+#include "ClassicTxt.h"
 
 #include <filesystem>
 #include <spdlog/spdlog.h>

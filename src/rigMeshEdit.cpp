@@ -1,22 +1,19 @@
 #include "rigMeshEdit.h"
 
 #include "core/IMui.h"
-#include "core/pack/PackRegistry.h"
 #include "core/RigKitEngine.h"
+#include "core/pack/PackRegistry.h"
+#include "MWindow.h"
 #include "MeshEditWindow.h"
 #include "MeshGizmo.h"
 #include "Mui.h"
-#include "MWindow.h"
 #include "TexturePaintWindow.h"
 
 #include <spdlog/spdlog.h>
 
 namespace rigkit {
 
-rigMeshEdit::rigMeshEdit() : IPack("rigMeshEdit") {
-	
-
-}
+rigMeshEdit::rigMeshEdit() : IPack("rigMeshEdit") {}
 
 bool rigMeshEdit::init() {
 	spdlog::info("[rigMeshEdit] init");

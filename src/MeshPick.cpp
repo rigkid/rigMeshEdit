@@ -9,11 +9,11 @@
 #include "MeshFaces.h"
 #include "SHierarchy.h"
 
-#include <algorithm>
-#include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <imgui.h>
 #include <ImGuizmo.h>
+#include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace rig {
@@ -166,8 +166,8 @@ bool pickFace(rigkit::MEcs& ecs, int viewportW, int viewportH, float mouseX, flo
 		return false;
 	}
 	out.entity = bestEntity;
-	out.face = rigkit::ecs::meshTriangleToFace(
-		meshes.get<rigkit::ecs::CMesh>(bestEntity), bestFace);
+	out.face =
+		rigkit::ecs::meshTriangleToFace(meshes.get<rigkit::ecs::CMesh>(bestEntity), bestFace);
 	out.t = bestT;
 	return true;
 }
@@ -279,7 +279,8 @@ void applyVertexPick(rigkit::MEcs& ecs, const PickHit& hit, bool toggleVertex) {
 	}
 
 	if (!ecs.hasComponent<rigkit::ecs::CVertexSelection>(hit.entity)) {
-		ecs.addComponent<rigkit::ecs::CVertexSelection>(hit.entity, rigkit::ecs::CVertexSelection{});
+		ecs.addComponent<rigkit::ecs::CVertexSelection>(hit.entity,
+														rigkit::ecs::CVertexSelection{});
 	}
 	auto& verts = ecs.getComponent<rigkit::ecs::CVertexSelection>(hit.entity);
 	if (toggleVertex) {

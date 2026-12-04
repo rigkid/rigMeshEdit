@@ -227,16 +227,15 @@ void TexturePaintWindow::assignUvsToSelectedFaces(MEcs& registry, entt::entity m
 			if (count == 4) {
 				mesh.texcoords[vi] = corners[c];
 			} else {
-				const float ang =
-					(static_cast<float>(c) / static_cast<float>(count)) * 6.2831853f;
+				const float ang = (static_cast<float>(c) / static_cast<float>(count)) * 6.2831853f;
 				const float uu = 0.5f + 0.5f * std::cos(ang);
 				const float vv = 0.5f + 0.5f * std::sin(ang);
 				mesh.texcoords[vi] = {u0 + (u1 - u0) * uu, v0 + (v1 - v0) * vv};
 			}
 		}
 
-		const uint8_t fill =
-			(face < mesh.facePalette.size()) ? mesh.facePalette[face] : static_cast<uint8_t>(m_brush);
+		const uint8_t fill = (face < mesh.facePalette.size()) ? mesh.facePalette[face]
+															  : static_cast<uint8_t>(m_brush);
 		for (int y = 0; y < tile; ++y) {
 			for (int x = 0; x < tile; ++x) {
 				atlas->stamp(tx * tile + x, ty * tile + y, fill, 0);
@@ -263,10 +262,9 @@ void TexturePaintWindow::extrudeSelectedFaces(MEcs& registry, entt::entity meshE
 		spdlog::warn("[Texture Paint] extrude: no faces selected");
 		return;
 	}
-	const auto r =
-		m_extrudeSeparate
-			? rig::meshEdit::extrudeFacesSeparate(mesh, faceSel.faces, m_extrudeDistance)
-			: rig::meshEdit::extrudeFaces(mesh, faceSel.faces, m_extrudeDistance);
+	const auto r = m_extrudeSeparate
+					   ? rig::meshEdit::extrudeFacesSeparate(mesh, faceSel.faces, m_extrudeDistance)
+					   : rig::meshEdit::extrudeFaces(mesh, faceSel.faces, m_extrudeDistance);
 	if (!r.ok) {
 		spdlog::error("[Texture Paint] extrude: {}", r.error);
 		return;

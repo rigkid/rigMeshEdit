@@ -4,8 +4,8 @@
 #include <imgui_internal.h>
 #include <spdlog/spdlog.h>
 
-#include "core/pack/MPack.h"
 #include "core/RigKitEngine.h"
+#include "core/pack/MPack.h"
 #include "packs/rigComponent/src/CLight.h"
 #include "packs/rigComponent/src/CSelection.h"
 #include "packs/rigComponent/src/CTransform.h"
@@ -68,8 +68,8 @@ void GizmoApp::setup() {
 	auto& camXf = ecs->getComponent<rigkit::ecs::CTransform>(cam);
 	camXf.setEulerRadians({-0.4f, 0.6f, 0.0f});
 
-	auto light =
-		rig::makeLight(*ecs, {0.f, 0.f, 0.f}, rigkit::ecs::CLight::Type::Directional, "gizmo-light");
+	auto light = rig::makeLight(*ecs, {0.f, 0.f, 0.f}, rigkit::ecs::CLight::Type::Directional,
+								"gizmo-light");
 	auto& lightXf = ecs->getComponent<rigkit::ecs::CTransform>(light);
 	lightXf.setEulerRadians({-0.9f, 0.35f, 0.f});
 	auto& lightData = ecs->getComponent<rigkit::ecs::CLight>(light);
