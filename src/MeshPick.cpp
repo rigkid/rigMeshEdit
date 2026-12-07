@@ -10,8 +10,6 @@
 #include "SHierarchy.h"
 
 #include <glm/gtc/matrix_transform.hpp>
-#include <imgui.h>
-#include <ImGuizmo.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>

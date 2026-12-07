@@ -3,11 +3,14 @@
 #include "core/IMui.h"
 #include "core/RigKitEngine.h"
 #include "core/pack/PackRegistry.h"
+
+#if defined(RIGMESHEDIT_HAS_IMGUI)
 #include "MWindow.h"
 #include "MeshEditWindow.h"
 #include "MeshGizmo.h"
 #include "Mui.h"
 #include "TexturePaintWindow.h"
+#endif
 
 #include <spdlog/spdlog.h>
 
@@ -21,6 +24,7 @@ bool rigMeshEdit::init() {
 }
 
 void rigMeshEdit::setup() {
+#if defined(RIGMESHEDIT_HAS_IMGUI)
 	auto* engine = getEngine();
 	if (!engine) {
 		return;
@@ -64,6 +68,7 @@ void rigMeshEdit::setup() {
 	}
 
 	spdlog::info("[rigMeshEdit] Mesh Edit + Texture Paint windows registered");
+#endif
 }
 
 } // namespace rigkit

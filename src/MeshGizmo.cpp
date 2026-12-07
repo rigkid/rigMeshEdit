@@ -12,8 +12,10 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#if defined(RIGMESHEDIT_HAS_IMGUI)
 #include <imgui.h>
 #include <ImGuizmo.h>
+#endif
 #include <cmath>
 #include <unordered_set>
 #include <vector>
