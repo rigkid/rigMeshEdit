@@ -60,7 +60,6 @@ target_include_directories(${PACK_NAME} PUBLIC
 )
 if(_meshedit_has_imgui)
 	target_link_libraries(${PACK_NAME} PUBLIC rigImGui)
-	target_compile_definitions(${PACK_NAME} PUBLIC RIGMESHEDIT_HAS_IMGUI=1)
 	target_include_directories(${PACK_NAME} PUBLIC
 		$<BUILD_INTERFACE:${_imguizmo_dir}>
 	)

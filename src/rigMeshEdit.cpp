@@ -4,7 +4,7 @@
 #include "core/RigKitEngine.h"
 #include "core/pack/PackRegistry.h"
 
-#if defined(RIGMESHEDIT_HAS_IMGUI)
+#if defined(RIGKIT_HAS_RIGIMGUI)
 #include "MWindow.h"
 #include "MeshEditWindow.h"
 #include "MeshGizmo.h"
@@ -24,7 +24,7 @@ bool rigMeshEdit::init() {
 }
 
 void rigMeshEdit::setup() {
-#if defined(RIGMESHEDIT_HAS_IMGUI)
+#if defined(RIGKIT_HAS_RIGIMGUI)
 	auto* engine = getEngine();
 	if (!engine) {
 		return;

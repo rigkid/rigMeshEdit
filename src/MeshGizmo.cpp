@@ -12,7 +12,7 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#if defined(RIGMESHEDIT_HAS_IMGUI)
+#if defined(RIGKIT_HAS_RIGIMGUI)
 #include <imgui.h>
 #include <ImGuizmo.h>
 #endif

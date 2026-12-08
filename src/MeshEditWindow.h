@@ -1,6 +1,6 @@
 #pragma once
 
-#if defined(RIGMESHEDIT_HAS_IMGUI)
+#if defined(RIGKIT_HAS_RIGIMGUI)
 #include <imgui.h>
 #include <imfilebrowser.h>
 
@@ -36,4 +36,4 @@ class MeshEditWindow : public ImGuiPanel {
 };
 
 } // namespace rigkit
-#endif // RIGMESHEDIT_HAS_IMGUI
+#endif // RIGKIT_HAS_RIGIMGUI
