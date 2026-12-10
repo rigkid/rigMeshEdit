@@ -5,6 +5,7 @@
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
 #include "core/util/AppPaths.h"
+#include "packs/rig3D/src/rig3D.h"
 #include "packs/rigComponent/src/CCamera.h"
 #include "packs/rigComponent/src/CDrawStyle.h"
 #include "packs/rigComponent/src/CDriveHint.h"
@@ -246,6 +247,7 @@ void LowPolyApp::setup() {
 	packs->registerPack<rigkit::rigComponent>();
 	packs->registerPack<rigkit::rigSystems>();
 	packs->registerPack<rigkit::rigProject>();
+	packs->registerPack<rigkit::rig3D>();
 	packs->registerPack<rigkit::rigRender3D>();
 	packs->registerPack<rigkit::rigObj>();
 	packs->registerPack<rigkit::rigImGui>();

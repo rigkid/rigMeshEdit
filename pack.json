@@ -9,6 +9,7 @@
   "dependencies": [
     "rigComponent",
     "rigSystems",
+    "rig3D",
     "rigObj",
     "rigProject"
   ],

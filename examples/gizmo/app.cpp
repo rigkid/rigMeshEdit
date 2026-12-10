@@ -6,6 +6,7 @@
 
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
+#include "packs/rig3D/src/rig3D.h"
 #include "packs/rigComponent/src/CLight.h"
 #include "packs/rigComponent/src/CSelection.h"
 #include "packs/rigComponent/src/CTransform.h"
@@ -28,6 +29,7 @@ void GizmoApp::setup() {
 	}
 	packs->registerPack(std::make_shared<rigkit::rigComponent>());
 	packs->registerPack(std::make_shared<rigkit::rigSystems>());
+	packs->registerPack(std::make_shared<rigkit::rig3D>());
 	packs->registerPack(std::make_shared<rigkit::rigRender3D>());
 	packs->registerPack(std::make_shared<rigkit::rigObj>());
 	packs->registerPack(std::make_shared<rigkit::rigImGui>());

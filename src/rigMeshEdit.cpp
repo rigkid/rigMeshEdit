@@ -3,6 +3,8 @@
 #include "core/IMui.h"
 #include "core/RigKitEngine.h"
 #include "core/pack/PackRegistry.h"
+#include "ecs/MEcs.h"
+#include "MeshEditSerializers.h"
 
 #if defined(RIGKIT_HAS_RIGIMGUI)
 #include "MWindow.h"
@@ -24,11 +26,14 @@ bool rigMeshEdit::init() {
 }
 
 void rigMeshEdit::setup() {
-#if defined(RIGKIT_HAS_RIGIMGUI)
 	auto* engine = getEngine();
 	if (!engine) {
 		return;
 	}
+	if (auto* ecsManager = engine->getECSManager()) {
+		rig::meshEdit::registerMeshEditSerializers(ecsManager->serializers());
+	}
+#if defined(RIGKIT_HAS_RIGIMGUI)
 	auto* ui = engine->getUiManager();
 	if (!ui) {
 		spdlog::warn("[rigMeshEdit] no IMui - skip edit windows (need rigImGui)");

@@ -1,7 +1,7 @@
 file(READ "${CMAKE_CURRENT_LIST_DIR}/pack.json" PACK_JSON)
 string(JSON PACK_NAME GET "${PACK_JSON}" name)
 
-foreach(_dep IN ITEMS rigComponent rigSystems rigObj rigProject)
+foreach(_dep IN ITEMS rigComponent rigSystems rig3D rigObj rigProject)
 	if(NOT TARGET ${_dep})
 		if(DEFINED RIGKIT_ROOT AND NOT RIGKIT_ROOT STREQUAL "")
 			set(_dep_dir "${RIGKIT_ROOT}/packs/${_dep}")
@@ -31,6 +31,8 @@ endif()
 set(_meshedit_src
 	src/rigMeshEdit.cpp
 	src/rigMeshEdit.h
+	src/MeshEditSerializers.cpp
+	src/MeshEditSerializers.h
 	src/MeshPick.cpp
 	src/MeshPick.h
 	src/MeshTopo.cpp
@@ -54,7 +56,7 @@ if(TARGET rigImGui AND EXISTS "${_imguizmo_dir}/ImGuizmo.cpp")
 endif()
 
 add_library(${PACK_NAME} STATIC ${_meshedit_src})
-target_link_libraries(${PACK_NAME} PUBLIC rigkit rigComponent rigSystems rigObj rigProject)
+target_link_libraries(${PACK_NAME} PUBLIC rigkit rigComponent rigSystems rig3D rigObj rigProject)
 target_include_directories(${PACK_NAME} PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/src>
 )
