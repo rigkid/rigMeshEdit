@@ -24,6 +24,15 @@ bool pickFace(rigkit::MEcs& ecs, int viewportW, int viewportH, float mouseX, flo
 			  PickHit& out);
 
 /**
+ * @brief Ray-pick the closest visible 3D object (`CMesh`, `CSphere`, or `CInstance`).
+ * @details Uses active `CCamera` + `CTransform::world` (calls `SHierarchy`).
+ * Skips hidden entities (`CRenderVisibility::visible == false`) and line meshes.
+ * @return true when an entity was hit.
+ */
+bool pickObject(rigkit::MEcs& ecs, int viewportW, int viewportH, float mouseX, float mouseY,
+				PickHit& out);
+
+/**
  * @brief Screen-space pick the closest mesh vertex under a viewport pixel.
  * @details Hits within `pixelRadius` of the cursor; prefers nearer depth.
  * @return true when a vertex was hit.

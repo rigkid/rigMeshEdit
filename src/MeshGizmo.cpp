@@ -248,10 +248,16 @@ bool drawSelected(rigkit::MEcs& ecs, float x, float y, float w, float h, GizmoSt
 }
 
 bool isUsing() {
+	if (!ImGui::GetCurrentContext()) {
+		return false;
+	}
 	return ImGuizmo::IsUsing();
 }
 
 bool isOverOrUsing() {
+	if (!ImGui::GetCurrentContext()) {
+		return false;
+	}
 	return ImGuizmo::IsUsing() || ImGuizmo::IsOver();
 }
 
