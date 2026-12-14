@@ -51,8 +51,13 @@ if(TARGET rigImGui AND EXISTS "${_imguizmo_dir}/ImGuizmo.cpp")
 		src/MeshEditWindow.h
 		src/TexturePaintWindow.cpp
 		src/TexturePaintWindow.h
-		${_imguizmo_dir}/ImGuizmo.cpp
 	)
+	# Prefer ImGuizmo already compiled into rigImGui (Gizmo3D); only compile a
+	# private copy when the host built rigImGui without 3D / ImGuizmo.
+	get_target_property(_rigimgui_has_imguizmo rigImGui RIGIMGUI_HAS_IMGUIZMO)
+	if(NOT _rigimgui_has_imguizmo)
+		list(APPEND _meshedit_src ${_imguizmo_dir}/ImGuizmo.cpp)
+	endif()
 endif()
 
 add_library(${PACK_NAME} STATIC ${_meshedit_src})
